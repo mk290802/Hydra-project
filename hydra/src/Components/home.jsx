@@ -40,7 +40,7 @@ const Home = ({ categories, updateSpent, pageNav }) => {
         <div>
           <p>You have no categories yet.</p>
 
-          <button onClick={() => pageNav('Category')}>
+          <button onClick={() => pageNav('addCategory')}>
             Please Add a Category
           </button>
         </div>
@@ -59,11 +59,11 @@ const Home = ({ categories, updateSpent, pageNav }) => {
               </p>
 
               <p>
-                Spent: R{category.spent}
+                Money Spent: R{category.spent}
               </p>
 
               <p>
-                Remaining: R{category.budget - category.spent}
+                Balance: R{category.budget - category.spent}
               </p>
 
               <input

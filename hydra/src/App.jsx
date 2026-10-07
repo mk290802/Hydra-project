@@ -36,7 +36,7 @@ const App = () => {
 
   return (
     <div>
-      {page === 'home' && (
+      {nav === 'home' && (
         <Home
           categories={categories}
           updateSpent={updateSpent}
@@ -44,7 +44,7 @@ const App = () => {
         />
       )}
 
-      {page === 'addCategory' && (
+      {nav === 'addCategory' && (
         <AddCategory
           addCategory={addCategory}
           pageNav={pageNav}
