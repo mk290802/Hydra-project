@@ -22,7 +22,7 @@ const AddCategory = ({ addCategory, pageNav }) => {
     <div>
       <Navbar pageNav={pageNav} />
 
-      <h1>Enter Category</h1>
+      <h1>Please enter a Category</h1>
 
       <form onSubmit={handleSubmit}>
 
