@@ -8,15 +8,14 @@ const AddCategory = ({ addCategory, pageNav }) => {
   const handleSubmit = (event) => {
     event.preventDefault()
 
-    if (name === '' || budget === '') {
-      return
-    }
+    if (name === '' || budget === '') return
 
     addCategory(name, budget)
 
     setName('')
     setBudget('')
   }
+
 
   return (
     <div>
@@ -38,7 +37,7 @@ const AddCategory = ({ addCategory, pageNav }) => {
         </div>
 
         <div>
-          <label>Enter your Budget</label>
+          <label>Enter your Budget for this category</label>
 
           <input
             type="number"
