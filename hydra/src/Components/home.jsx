@@ -68,17 +68,16 @@ const Home = ({
 
           <h3>Update Amount Spent</h3>
 
-          <input
-            type="number"
-            value={currentCategory.spent}
-            onChange={(event) =>
-              updateSpent(
-                currentCategory.id,
-                event.target.value
-              )
-            }
-          />
-
+         <input
+  type="number"
+  placeholder="Enter amount spent"
+  onChange={(event) =>
+    updateSpent(
+      currentCategory.id,
+      event.target.value
+    )
+  }
+/>
         </div>
 
       ) : (
