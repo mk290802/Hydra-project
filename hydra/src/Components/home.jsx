@@ -70,7 +70,8 @@ const Home = ({
 
          <input
   type="number"
-  placeholder="Enter amount spent"
+  
+  
   onChange={(event) =>
     updateSpent(
       currentCategory.id,
