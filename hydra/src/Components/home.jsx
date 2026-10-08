@@ -1,29 +1,22 @@
 import Navbar from './navbar'
 
-const Home = ({
-  categories,
-  updateSpent,
-  pageNav,
-  selectCategory,
-  selectedCategory,
-  backToCategories
-}) => {
+const Home = ({ categories, transactions, pageNav }) => {
 
-  const totalBudget = categories.reduce(
-    (total, category) => total + category.budget,
-    0
-  )
+  const totalIncome = transactions
+    .filter(transaction => transaction.type === 'income')
+    .reduce(
+      (total, transaction) => total + transaction.amount,
+      0
+    )
 
-  const moneySpent = categories.reduce(
-    (total, category) => total + category.spent,
-    0
-  )
+  const totalSpent = transactions
+    .filter(transaction => transaction.type === 'spending')
+    .reduce(
+      (total, transaction) => total + transaction.amount,
+      0
+    )
 
-  const balance = totalBudget - moneySpent
-
-  const currentCategory = selectedCategory
-    ? categories.find(category => category.id === selectedCategory.id)
-    : null
+  const balance = totalIncome - totalSpent
 
   return (
     <div>
@@ -35,88 +28,38 @@ const Home = ({
       <h2>Current Balance</h2>
       <p>R{balance}</p>
 
-      <h3>Your Budget</h3>
-      <p>R{totalBudget}</p>
+      <h3>Total Income</h3>
+      <p>R{totalIncome}</p>
 
-      <h3>Money Spent</h3>
-      <p>R{moneySpent}</p>
+      <h3>Total Spent</h3>
+      <p>R{totalSpent}</p>
 
 
-      {currentCategory ? (
+      <h2>Your Categories</h2>
+
+      {categories.length === 0 ? (
 
         <div>
 
-          <button onClick={backToCategories}>
-            Back to Categories
+          <p>You have no categories yet.</p>
+
+          <button onClick={() => pageNav('category')}>
+            Add a Category
           </button>
 
-          <h2>
-            {currentCategory.symbol} {currentCategory.name}
-          </h2>
-
-          <p>
-            Budget: R{currentCategory.budget}
-          </p>
-
-          <p>
-            Amount Spent: R{currentCategory.spent}
-          </p>
-
-          <p>
-            Current Balance: R{currentCategory.budget - currentCategory.spent}
-          </p>
-
-          <h3>Enter Amount Spent</h3>
-
-         <input
-  type="number"
-  
-  
-  onChange={(event) =>
-    updateSpent(
-      currentCategory.id,
-      event.target.value
-    )
-  }
-/>
         </div>
 
       ) : (
 
         <div>
 
-          <h2>Your Categories</h2>
+          {categories.map(category => (
 
-          {categories.length === 0 ? (
+            <button key={category.id}>
+              {category.symbol} {category.name}
+            </button>
 
-            <div>
-
-              <p>You have no categories yet.</p>
-
-              <button onClick={() => pageNav('addCategory')}>
-                Please Add a Category
-              </button>
-
-            </div>
-
-          ) : (
-
-            <div>
-
-              {categories.map(category => (
-
-                <button
-                  key={category.id}
-                  onClick={() => selectCategory(category)}
-                >
-                  {category.symbol} {category.name}
-                </button>
-
-              ))}
-
-            </div>
-
-          )}
+          ))}
 
         </div>
 

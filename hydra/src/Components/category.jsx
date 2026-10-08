@@ -37,7 +37,7 @@ const AddCategory = ({ addCategory, pageNav }) => {
           <label>Enter your Budget for this Category</label>
 
           <input
-            type="number"
+            type="text"
             value={budget}
             onChange={(event) => setBudget(event.target.value)}
           />
