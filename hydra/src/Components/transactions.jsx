@@ -61,8 +61,9 @@ const MyTransactions = ({
         </label>
 
         <input
+          
           type="text"
-          placeholder="Enter amount"
+        
           value={income}
           onChange={(event) =>
             setIncome(event.target.value)
@@ -71,7 +72,7 @@ const MyTransactions = ({
 
 
         <label>
-          Source
+          Add Income Type
         </label>
 
         <select
@@ -82,12 +83,10 @@ const MyTransactions = ({
         >
 
           <option value="">
-            Select source
+            Select Type
           </option>
 
-          <option value="Allowance">
-            Allowance
-          </option>
+          
 
           <option value="Cheque">
             Cheque
@@ -101,9 +100,7 @@ const MyTransactions = ({
             Cash
           </option>
 
-          <option value="Other">
-            Other
-          </option>
+        
 
         </select>
 
@@ -115,7 +112,7 @@ const MyTransactions = ({
       </form>
 
 
-      <h2>Add Spending</h2>
+      <h2>Add your spending limit</h2>
 
       <form onSubmit={handleSpending}>
 
@@ -125,7 +122,7 @@ const MyTransactions = ({
 
         <input
           type="text"
-          placeholder="Enter amount"
+         
           value={spendingAmount}
           onChange={(event) =>
             setSpendingAmount(event.target.value)
@@ -161,7 +158,7 @@ const MyTransactions = ({
 
 
         <button type="submit">
-          Add Spending
+          Add spending limit
         </button>
 
       </form>
@@ -171,7 +168,7 @@ const MyTransactions = ({
 
       {transactions.length === 0 ? (
 
-        <p>No transactions yet.</p>
+        <p>You dont have any transactions yet</p>
 
       ) : (
 
