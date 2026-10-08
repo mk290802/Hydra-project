@@ -1,23 +1,22 @@
 const Navbar = ({ pageNav }) => {
   return (
     <nav>
-
       <button onClick={() => pageNav('home')}>
         Home
       </button>
 
-      <button onClick={() => pageNav('addCategory')}>
-        Category
+      <button onClick={() => pageNav('category')}>
+        Categories
       </button>
 
-      <button onClick={() => pageNav('explore')}>
-        Explore
+      <button onClick={() => pageNav('transactions')}>
+        Transactions
       </button>
 
-      <button onClick={() => pageNav('profile')}>
-        Profile
-      </button>
-
+     
+      <div>
+        Michelle
+      </div>
     </nav>
   )
 }
