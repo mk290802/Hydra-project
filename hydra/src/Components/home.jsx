@@ -40,7 +40,8 @@ const Home = ({ categories, transactions, pageNav }) => {
         <div>
           {categories.map(category => (
             <button key={category.id}>
-              {category.symbol} {category.name}
+              {category.icon
+              } {category.name}
             </button>
           ))}
         </div>
