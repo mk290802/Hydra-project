@@ -22,6 +22,7 @@ const App = () => {
 
   const updateSpent = (id, amount) => {
     const updatedCategories = categories.map(category => {
+
       if (category.id === id) {
         return {
           ...category,
@@ -36,12 +37,12 @@ const App = () => {
   }
 
   const selectCategory = (category) => {
-  setSelectACategory(category)
-}
+    setSelectACategory(category)
+  }
 
-const backToCategories = () => {
-  setSelectACategory(null)
-}
+  const backToCategories = () => {
+    setSelectACategory(null)
+  }
 
   return (
     <div>
@@ -53,6 +54,7 @@ const backToCategories = () => {
           pageNav={pageNav}
           selectCategory={selectCategory}
           selectedCategory={selectACategory}
+          backToCategories={backToCategories}
         />
       )}
 

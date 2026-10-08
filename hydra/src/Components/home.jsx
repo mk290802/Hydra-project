@@ -21,7 +21,6 @@ const Home = ({
 
   const balance = totalBudget - moneySpent
 
-  // Find the latest version of the selected category
   const currentCategory = selectedCategory
     ? categories.find(category => category.id === selectedCategory.id)
     : null
@@ -45,10 +44,9 @@ const Home = ({
 
       {currentCategory ? (
 
-        // CATEGORY DETAILS
         <div>
 
-          <button onClick={clearSelectedCategory}>
+          <button onClick={backToCategories}>
             Back to Categories
           </button>
 
@@ -72,7 +70,6 @@ const Home = ({
 
           <input
             type="number"
-            placeholder="Enter total amount spent"
             value={currentCategory.spent}
             onChange={(event) =>
               updateSpent(
@@ -86,7 +83,6 @@ const Home = ({
 
       ) : (
 
-        // CATEGORY BUTTONS
         <div>
 
           <h2>Your Categories</h2>
@@ -113,9 +109,7 @@ const Home = ({
                   key={category.id}
                   onClick={() => selectCategory(category)}
                 >
-
                   {category.symbol} {category.name}
-
                 </button>
 
               ))}
