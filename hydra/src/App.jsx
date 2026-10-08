@@ -8,12 +8,12 @@ const App = () => {
   const [categories, setCategories] = useState([])
   const [transactions, setTransactions] = useState([])
 
-  // Add a new category
+  
   const addCategory = (name, icon) => {
     const newCategory = {
       id: Date.now(),
       name: name,
-      symbol: icon
+      icon: icon
     }
 
     setCategories(previousCategories =>
