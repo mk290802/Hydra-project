@@ -6,17 +6,18 @@ const Navbar = ({ pageNav }) => {
         Home
       </button>
 
-      <button onClick={() => pageNav('Category')}>
+      <button onClick={() => pageNav('addCategory')}>
         Category
       </button>
 
-      <button onclick={() => pageNav('Explore')}>
+      <button onClick={() => pageNav('explore')}>
         Explore
       </button>
 
-      <button onClick={() => pageNav('Profile')}>
+      <button onClick={() => pageNav('profile')}>
         Profile
       </button>
+
     </nav>
   )
 }

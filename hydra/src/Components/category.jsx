@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Navbar from './Navbar'
+import Navbar from './navbar'
 
 const AddCategory = ({ addCategory, pageNav }) => {
   const [name, setName] = useState('')
@@ -16,15 +16,13 @@ const AddCategory = ({ addCategory, pageNav }) => {
     setBudget('')
   }
 
-
   return (
-    <div>
-      <Navbar pageNav={pageNav} />
+   <div>
+    <h1>PLEASE ENTER A CATEGORY</h1>
 
-      <h1>Please enter a Category</h1>
-
+    <Navbar pageNav={pageNav} />
+    
       <form onSubmit={handleSubmit}>
-
         <div>
           <label>Category Name</label>
 
@@ -32,25 +30,22 @@ const AddCategory = ({ addCategory, pageNav }) => {
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            
           />
         </div>
 
         <div>
-          <label>Enter your Budget for this category</label>
+          <label>Enter your Budget for this Category</label>
 
           <input
             type="number"
             value={budget}
             onChange={(event) => setBudget(event.target.value)}
-            
           />
         </div>
 
         <button type="submit">
           Add Category
         </button>
-
       </form>
     </div>
   )
