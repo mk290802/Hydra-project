@@ -63,10 +63,10 @@ const Home = ({
           </p>
 
           <p>
-            Remaining: R{currentCategory.budget - currentCategory.spent}
+            Current Balance: R{currentCategory.budget - currentCategory.spent}
           </p>
 
-          <h3>Update Amount Spent</h3>
+          <h3>Enter Amount Spent</h3>
 
          <input
   type="number"
