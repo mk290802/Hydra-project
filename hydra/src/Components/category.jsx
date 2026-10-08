@@ -1,76 +1,98 @@
 import { useState } from 'react'
 import Navbar from './navbar'
+import {
+  ShoppingBasket,
+  Utensils,
+  House,
+  Bus,
+  GraduationCap,
+  ShoppingBag,
+  HeartPulse,
+  Gamepad2,
+  Receipt,
+  Plane,
+  MoreHorizontal
+} from 'lucide-react'
 
 const AddCategory = ({ categories, addCategory, pageNav }) => {
-  const [name, setName] = useState('')
-  const [icon, setIcon] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('')
+
+  const expenseCategories = [
+    { name: 'Groceries', icon: ShoppingBasket },
+    { name: 'Eating Out', icon: Utensils },
+    { name: 'Rent', icon: House },
+    { name: 'Transport', icon: Bus },
+    { name: 'Education', icon: GraduationCap },
+    { name: 'Shopping', icon: ShoppingBag },
+    { name: 'Health', icon: HeartPulse },
+    { name: 'Entertainment', icon: Gamepad2 },
+    { name: 'Bills', icon: Receipt },
+    { name: 'Travel', icon: Plane },
+    { name: 'Miscellaneous', icon: MoreHorizontal }
+  ]
 
   const handleSubmit = (event) => {
     event.preventDefault()
 
-    if (name.trim() === '') {
+    if (selectedCategory === '') {
       return
     }
 
-    addCategory(name.trim(), icon || '📁')
-
-    setName('')
-    setIcon('')
+    addCategory(selectedCategory)
+    setSelectedCategory('')
   }
 
   return (
     <div>
       <Navbar pageNav={pageNav} />
 
-      <h1>Manage Categories</h1>
+      <h1>Expense Categories</h1>
 
-      <h2>Add a Category</h2>
+      <p>Select a category for your expenses</p>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Category Name</label>
+      <div>
+        {expenseCategories.map(category => {
+          const Icon = category.icon
 
-          <input
-            type="text"
-            placeholder="e.g. Groceries"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </div>
+          return (
+            <button
+              key={category.name}
+              onClick={() => setSelectedCategory(category.name)}
+            >
+              <Icon size={30} />
+              <span>{category.name}</span>
+            </button>
+          )
+        })}
+      </div>
 
-        <div>
-          <label>Choose an Icon (emoji)</label>
-
-          <input
-            type="text"
-            placeholder="e.g. 🛒"
-            value={icon}
-            onChange={(event) => setIcon(event.target.value)}
-          />
-        </div>
-
-        <button type="submit">
-          Add Category
-        </button>
-      </form>
+      <button
+        onClick={handleSubmit}
+        disabled={selectedCategory === ''}
+      >
+        Add Category
+      </button>
 
       <h2>Your Categories</h2>
 
-      {categories.length === 0 ? (
-        <p>No categories have been added yet.</p>
-      ) : (
-        <ul>
-          {categories.map(category => (
-            <li key={category.id}>
-              {category.symbol} {category.name}
-            </li>
-          ))}
-        </ul>
-      )}
+      {categories.map(category => {
+        const categoryOption = expenseCategories.find(
+          option => option.name === category.name
+        )
 
-      <button onClick={() => pageNav('transactions')}>
-        Go to Transactions
-      </button>
+        if (!categoryOption) {
+          return null
+        }
+
+        const Icon = categoryOption.icon
+
+        return (
+          <div key={category.id}>
+            <Icon size={24} />
+            <span>{category.name}</span>
+          </div>
+        )
+      })}
     </div>
   )
 }

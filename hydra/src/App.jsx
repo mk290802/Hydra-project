@@ -8,12 +8,10 @@ const App = () => {
   const [categories, setCategories] = useState([])
   const [transactions, setTransactions] = useState([])
 
-  
-  const addCategory = (name, icon) => {
+  const addCategory = (name) => {
     const newCategory = {
       id: Date.now(),
-      name: name,
-      icon: icon
+      name: name
     }
 
     setCategories(previousCategories =>
@@ -23,7 +21,6 @@ const App = () => {
     pageNav('home')
   }
 
-  // Add money received
   const addIncome = (amount, source) => {
     const newTransaction = {
       id: Date.now(),
@@ -37,7 +34,6 @@ const App = () => {
     )
   }
 
-  // Add money spent
   const addMoneySpent = (amount, category) => {
     const newTransaction = {
       id: Date.now(),
