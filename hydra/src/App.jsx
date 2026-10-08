@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import Home from './Components/home'
 import AddCategory from './Components/category'
+import MyTransactions from './Components/transactions'
 
 const App = () => {
   const [nav, pageNav] = useState('home')
-
   const [categories, setCategories] = useState([])
-
   const [transactions, setTransactions] = useState([])
 
+  // Add a new category
   const addCategory = (name, icon) => {
     const newCategory = {
       id: Date.now(),
@@ -16,10 +16,14 @@ const App = () => {
       symbol: icon
     }
 
-    setCategories(categories.concat(newCategory))
+    setCategories(previousCategories =>
+      previousCategories.concat(newCategory)
+    )
+
     pageNav('home')
   }
 
+  // Add money received
   const addIncome = (amount, source) => {
     const newTransaction = {
       id: Date.now(),
@@ -28,10 +32,13 @@ const App = () => {
       source: source
     }
 
-    setTransactions(transactions.concat(newTransaction))
+    setTransactions(previousTransactions =>
+      previousTransactions.concat(newTransaction)
+    )
   }
 
-  const addSpending = (amount, category) => {
+  // Add money spent
+  const addMoneySpent = (amount, category) => {
     const newTransaction = {
       id: Date.now(),
       type: 'spending',
@@ -39,12 +46,13 @@ const App = () => {
       category: category
     }
 
-    setTransactions(transactions.concat(newTransaction))
+    setTransactions(previousTransactions =>
+      previousTransactions.concat(newTransaction)
+    )
   }
 
   return (
     <div>
-
       {nav === 'home' && (
         <Home
           categories={categories}
@@ -53,13 +61,23 @@ const App = () => {
         />
       )}
 
-      {nav === 'category' && (
-        <AddCategory
-          addCategory={addCategory}
+      {nav === 'transactions' && (
+        <MyTransactions
+          transactions={transactions}
+          categories={categories}
+          addIncome={addIncome}
+          addMoneySpent={addMoneySpent}
           pageNav={pageNav}
         />
       )}
 
+      {nav === 'category' && (
+        <AddCategory
+          categories={categories}
+          addCategory={addCategory}
+          pageNav={pageNav}
+        />
+      )}
     </div>
   )
 }
