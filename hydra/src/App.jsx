@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Home from './Components/home'
 import AddCategory from './Components/category'
-import Login from './Components/login' 
+import LoginPage from "./Components/login"; 
 
 const App = () => {
   const [nav, pageNav] = useState('home')
