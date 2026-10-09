@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import Home from './Components/home'
 import AddCategory from './Components/category'
-import Login from './Components/login' 
+import Login from './Components/login'
+import Bargraph from './Components/Bargraph.jsx'
 
 const App = () => {
-  const [nav, pageNav] = useState('home')
+  const [nav, pageNav] = useState('category')
 
   const [categories, setCategories] = useState([])
 
@@ -55,10 +56,7 @@ const App = () => {
       )}
 
       {nav === 'category' && (
-        <AddCategory
-          addCategory={addCategory}
-          pageNav={pageNav}
-        />
+        <Bargraph />
       )}
 
     </div>
