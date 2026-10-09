@@ -1,20 +1,24 @@
+import logo from '../images/logo.png';
+
+
 const Navbar = ({ pageNav }) => {
   return (
     <nav>
+      <img style={{ width: "10vw" }} src={logo} alt="LOGO" />
 
-      <button onClick={() => pageNav('home')}>
+      <button style={{ width: "10vw", margin: "10px", position: "relative", left: "10vw" }} onClick={() => pageNav('home')}>
         Home
       </button>
 
-      <button onClick={() => pageNav('addCategory')}>
+      <button style={{ width: "10vw", margin: "10px", position: "relative", left: "10vw" }} onClick={() => pageNav('addCategory')}>
         Category
       </button>
 
-      <button onClick={() => pageNav('explore')}>
+      <button style={{ width: "10vw", margin: "10px", position: "relative", left: "10vw" }} onClick={() => pageNav('explore')}>
         Explore
       </button>
 
-      <button onClick={() => pageNav('profile')}>
+      <button style={{ width: "10vw", margin: "10px", position: "relative", left: "10vw" }} onClick={() => pageNav('profile')}>
         Profile
       </button>
 

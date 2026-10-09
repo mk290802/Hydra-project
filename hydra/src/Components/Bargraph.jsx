@@ -1,6 +1,17 @@
 
 import Navbar from './navbar';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
+import '../App.css'
+
+const data = [
+    { category: "Groceries", amount: 250 },
+    { category: "Entertainment", amount: 450 },
+    { category: "GoingOut", amount: 70 },
+    { category: "Ulilites", amount: 140 },
+    { category: "Travel", amount: 160 },
+    { category: "EatingOut", amount: 280 }
+
+]
 
 
 const Bargraph = () => {
@@ -8,12 +19,20 @@ const Bargraph = () => {
 
         <div>
             <Navbar />
-            <h1> welcome !Monthly Budget</h1>
-
-
+            <h1 style={{ color: "white" }}> welcome !Monthly Budget</h1>
+            <div style={{ position: "relative", left: "25%", width: "50%", height: 300 }}>
+                <ResponsiveContainer>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <BarChart data={data}>
+                        <XAxis dataKey="category" />
+                        <YAxis />
+                        <Tooltip />
+                        <Legend />
+                        <Bar dataKey="amount" fill="whitesmoke" />
+                    </BarChart>
+                </ResponsiveContainer>
+            </div>
         </div>
-
-
     )
 }
 
