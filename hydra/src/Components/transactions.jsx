@@ -15,7 +15,6 @@ const MyTransactions = ({
   const [spendingAmount, setSpendingAmount] = useState('')
   const [spendingCategory, setSpendingCategory] = useState('')
 
-
   const handleIncome = (event) => {
     event.preventDefault()
 
@@ -28,7 +27,6 @@ const MyTransactions = ({
     setIncome('')
     setIncomeType('')
   }
-
 
   const handleSpending = (event) => {
     event.preventDefault()
@@ -43,14 +41,11 @@ const MyTransactions = ({
     setSpendingCategory('')
   }
 
-
   return (
     <div>
-
       <Navbar pageNav={pageNav} />
 
       <h1>Manage Transactions</h1>
-
 
       <h2>Add Income</h2>
 
@@ -61,32 +56,27 @@ const MyTransactions = ({
         </label>
 
         <input
-          
           type="text"
-        
+          placeholder="Enter amount"
           value={income}
-          onChange={(event) =>
-            setIncome(event.target.value)
-          }
+          onChange={(event) => setIncome(event.target.value)}
         />
 
-
         <label>
-          Add Income Type
+          Source
         </label>
 
         <select
           value={incomeType}
-          onChange={(event) =>
-            setIncomeType(event.target.value)
-          }
+          onChange={(event) => setIncomeType(event.target.value)}
         >
-
           <option value="">
-            Select Type
+            Select source
           </option>
 
-          
+          <option value="Allowance">
+            Allowance
+          </option>
 
           <option value="Cheque">
             Cheque
@@ -100,10 +90,10 @@ const MyTransactions = ({
             Cash
           </option>
 
-        
-
+          <option value="Other">
+            Other
+          </option>
         </select>
-
 
         <button type="submit">
           Add Income
@@ -111,8 +101,7 @@ const MyTransactions = ({
 
       </form>
 
-
-      <h2>Add your spending limit</h2>
+      <h2>Add Spending</h2>
 
       <form onSubmit={handleSpending}>
 
@@ -122,13 +111,12 @@ const MyTransactions = ({
 
         <input
           type="text"
-         
+          placeholder="Enter amount"
           value={spendingAmount}
           onChange={(event) =>
             setSpendingAmount(event.target.value)
           }
         />
-
 
         <label>
           Category
@@ -140,7 +128,6 @@ const MyTransactions = ({
             setSpendingCategory(event.target.value)
           }
         >
-
           <option value="">
             Select category
           </option>
@@ -150,54 +137,37 @@ const MyTransactions = ({
               key={category.id}
               value={category.name}
             >
-              {category.symbol} {category.name}
+              {category.name}
             </option>
           ))}
-
         </select>
 
-
         <button type="submit">
-          Add spending limit
+          Add Spending
         </button>
 
       </form>
 
-
       <h2>Transaction History</h2>
 
       {transactions.length === 0 ? (
-
-        <p>You dont have any transactions yet</p>
-
+        <p>No transactions yet.</p>
       ) : (
-
         <div>
-
           {transactions.map(transaction => (
-
             <div key={transaction.id}>
-
               {transaction.type === 'income' ? (
-
                 <p>
                   + R{transaction.amount} — {transaction.source}
                 </p>
-
               ) : (
-
                 <p>
                   - R{transaction.amount} — {transaction.category}
                 </p>
-
               )}
-
             </div>
-
           ))}
-
         </div>
-
       )}
 
     </div>

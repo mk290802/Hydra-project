@@ -5,17 +5,16 @@ const Navbar = ({ pageNav }) => {
         Home
       </button>
 
-      <button onClick={() => pageNav('category')}>
-        Categories
-      </button>
-
       <button onClick={() => pageNav('transactions')}>
         Transactions
       </button>
 
-     
+      <button onClick={() => pageNav('category')}>
+        Categories
+      </button>
+
       <div>
-        Michelle
+        👩 Michelle
       </div>
     </nav>
   )
