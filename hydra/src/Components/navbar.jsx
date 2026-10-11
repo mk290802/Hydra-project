@@ -22,6 +22,7 @@ const Navbar = ({ pageNav }) => {
         Profile
       </button>
       <img style={{ width: "10vw", height:"10vw", borderRadius:"50%", onjectFit: "cover"}} src={profile} alt="PROFILE" />
+     
     </nav>
   )
 }
