@@ -19,8 +19,9 @@ const Bargraph = () => {
 
         <div>
             <Navbar />
-            <h1 style={{ color: "white" }}> welcome !Monthly Budget</h1>
-            <div style={{ position: "relative", left: "25%", width: "50%", height: 300 }}>
+            <h1 style={{ color: "white" }}> Welcome!</h1>
+            <h2 style={{ color: "white" }}> Monthly Budget</h2>
+            <div style={{ position: "relative", left: "25%", width: "50%", height: 400 }}>
                 <ResponsiveContainer>
                     <CartesianGrid strokeDasharray="3 3" />
                     <BarChart data={data}>
@@ -31,6 +32,7 @@ const Bargraph = () => {
                         <Bar dataKey="amount" fill="whitesmoke" />
                     </BarChart>
                 </ResponsiveContainer>
+
             </div>
         </div>
     )
