@@ -1,5 +1,5 @@
 import logo from '../images/logo.png';
-
+import profile from '../images/profile.png';
 
 const Navbar = ({ pageNav }) => {
   return (
@@ -21,7 +21,7 @@ const Navbar = ({ pageNav }) => {
       <button style={{ width: "10vw", margin: "10px", position: "relative", left: "10vw" }} onClick={() => pageNav('profile')}>
         Profile
       </button>
-
+      <img style={{ width: "30vw" }} src={profile} alt="PROFILE" />
     </nav>
   )
 }
