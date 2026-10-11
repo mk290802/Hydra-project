@@ -4,7 +4,7 @@ import profile from '../images/profile.png';
 const Navbar = ({ pageNav }) => {
   return (
     <nav>
-      <img style={{ width: "20vw" }} src={logo} alt="LOGO" />
+      <img style={{ width: "20vw", position: "relative", left: "10vw" }} src={logo} alt="LOGO" />
 
       <button style={{ width: "10vw", margin: "10px", position: "relative", left: "10vw" }} onClick={() => pageNav('home')}>
         Home
