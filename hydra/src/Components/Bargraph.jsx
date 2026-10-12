@@ -1,7 +1,9 @@
 
 import Navbar from './navbar';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
+
 import '../App.css'
+
 
 const data = [
     { category: "Groceries", amount: 250 },
@@ -33,6 +35,11 @@ const Bargraph = () => {
                     </BarChart>
                 </ResponsiveContainer>
             </div>
+        <div style={{position: "relative", left: "25%", width:"50%", textAlign: "left"}}>
+        <button onClick={() => console.log("clicked")} 
+        style={{ padding: "12px 28px", fontSize:15, color: "Black", borderRadius: 999, background:"linear-gradient(to bottom, #6a8ff, #4a6fe0", boxShadow: "0 6px 14px rgba(0,0,0,4)", cursor: "pointer" }}
+        > Check Monthly Budget</button>
+        </div>
         </div>
     );
 };
