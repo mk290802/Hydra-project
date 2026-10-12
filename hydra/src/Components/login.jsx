@@ -82,7 +82,7 @@ export default function LoginPage({ onLoginSuccess }) {
                     {errors.identifier && <span>{errors.identifier}</span>}
                 </div>
 
-                <button type="submit" disabled={status === "submittng"}>
+                <button type="submit" disabled={status === "submitting"}>
                     {status === "submitting" ? "Logging in..." : "Log In"}
                     </button>
                     </form>
@@ -90,5 +90,3 @@ export default function LoginPage({ onLoginSuccess }) {
         </main>
  ); 
 }
-
-  
