@@ -21,7 +21,7 @@ const Navbar = ({ pageNav }) => {
       <button style={{ width: "10vw", margin: "10px", position: "relative", left: "5vw" }} onClick={() => pageNav('profile')}>
         Profile
       </button>
-      <img style={{ width: "10vw", height:"10vw", borderRadius:"50%", onjectFit: "cover"}} src={profile} alt="PROFILE" />
+      <img style={{ width: "10vw", height:"10vw", borderRadius:"50%", onjectFit: "cover", right:"10vw"}} src={profile} alt="PROFILE" />
      
     </nav>
   )
