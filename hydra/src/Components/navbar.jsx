@@ -4,6 +4,7 @@ import profile from '../images/profile.png';
 const Navbar = ({ pageNav }) => {
   return (
     <nav>
+      
       <img style={{ width: "30vw", position:"relative", left:"1vw" }} src={logo} alt="LOGO" />
 
       <button style={{ width: "10vw", margin: "10px", position: "relative", left: "5vw" }} onClick={() => pageNav('home')}>
@@ -21,7 +22,7 @@ const Navbar = ({ pageNav }) => {
       <button style={{ width: "10vw", margin: "10px", position: "relative", left: "5vw" }} onClick={() => pageNav('profile')}>
         Profile
       </button>
-      <img style={{ width: "10vw", height:"10vw", borderRadius:"50%", onjectFit: "cover", right:"10vw"}} src={profile} alt="PROFILE" />
+      <img style={{ width: "10vw", height:"10vw", borderRadius:"50%", onjectFit: "cover", right:"1vw"}} src={profile} alt="PROFILE" />
      
     </nav>
   )
