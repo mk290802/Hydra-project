@@ -1,6 +1,6 @@
 
 import Navbar from './navbar';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label } from "recharts"
 
 import '../App.css'
 
@@ -27,11 +27,12 @@ const Bargraph = () => {
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data}>
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="category" />
-                        <YAxis />
-
+                        <XAxis dataKey="category" stroke="whitesmoke" label={{ value: "category", position: "insideBottom", fill:"whitesmoke"}} />
+                        <YAxis stroke= "white" label={{value:"amount", position:"inside", fill:"whitesmoke"}} />
+                        <Tooltip/> 
                         <Legend />
-                        <Bar dataKey="amount" fill="whitesmoke" />
+                        <Bar dataKey="amount" name="category" fill="whitesmoke" />
+                      
                     </BarChart>
                 </ResponsiveContainer>
             </div>
