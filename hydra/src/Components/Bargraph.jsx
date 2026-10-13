@@ -24,6 +24,7 @@ const Bargraph = () => {
             <h2 style={{ color: "white", fontFamily: "initial", fontSize: "40px" }}> Monthly </h2>
             <h2 style={{ color: "white", fontFamily: "initial", fontSize: "40px" }}> Budget </h2>
             <div style={{ position: "relative", left: "25%", width: "50%", height: 400 }}>
+               <h3  style={{color: "white", fontSize:"24px", textAlign: "center" }}> Monthly Spending bargragh</h3> 
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data}>
                         <CartesianGrid strokeDasharray="3 3" />
@@ -31,7 +32,7 @@ const Bargraph = () => {
                         <YAxis stroke= "white" label={{value:"amount", position:"inside", fill:"whitesmoke"}} />
                         <Tooltip/> 
                         <Legend />
-                        <Bar dataKey="amount" name="category" fill="whitesmoke" />
+                        <Bar dataKey="amount" name="amount" fill="whitesmoke" />
                       
                     </BarChart>
                 </ResponsiveContainer>
