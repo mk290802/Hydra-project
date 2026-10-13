@@ -3,9 +3,10 @@ import Home from './Components/home'
 import AddCategory from './Components/category'
 import Login from './Components/login'
 import Bargraph from './Components/Bargraph.jsx'
+import BudgetTable from './Components/Table.jsx'
 
 const App = () => {
-  const [nav, pageNav] = useState('category')
+  const [nav, pageNav] = useState('explore')
 
   const [categories, setCategories] = useState([])
 
@@ -57,6 +58,10 @@ const App = () => {
 
       {nav === 'category' && (
         <Bargraph />
+      )}
+
+      {nav === 'explore' && (
+        <BudgetTable />
       )}
 
     </div>
