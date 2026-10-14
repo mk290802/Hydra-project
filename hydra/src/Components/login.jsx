@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 
-async function authenticate({ identifier, password }) {
+async function authenticate() {
   throw new Error("authenticate not implemented yet");
 }
 
@@ -55,7 +55,7 @@ export default function LoginPage({ onLoginSuccess }) {
     <main> 
         <h1>Sign In</h1>
 
-        {staus === "failed" ? ( 
+        {status === "failed" ? ( 
             <section role="alert">
                 <p>The login details are incorrect.</p>
                 <button type="button" onClick={handleTryAgain}>
