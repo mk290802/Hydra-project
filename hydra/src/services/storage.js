@@ -9,8 +9,8 @@ const STORAGE_KEYS = {
 
 // Default profile info for the user photo ID card
 export const initialProfile = {
-  name: 'Aiden Klein',
-  email: 'xola200345@gmail.com',
+  name: 'Richard Barnett',
+  email: '123@sun.ac.za',
   photoUrl: '', // Uses /src/images/profile.png by default
   bio: 'Tracking my monthly budget and personal savings with Hydra.',
   joinedDate: '2026-08-13',
