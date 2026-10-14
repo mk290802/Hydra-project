@@ -22,7 +22,7 @@ const Bargraph = () => {
             <Navbar />
             <input
                 type="search"
-                placeholder="Search..."
+                placeholder="Search...X"
 
 
                 style={{
