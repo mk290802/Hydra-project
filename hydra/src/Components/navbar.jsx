@@ -1,22 +1,99 @@
-const Navbar = ({ pageNav }) => {
+import logo from '../images/logo.png'
+import defaultProfile from '../images/profile.png'
+import {
+  LayoutDashboard,
+  Wallet,
+  PieChart,
+  BarChart3,
+  ReceiptText,
+  Tags,
+  Target,
+  UserCheck
+} from 'lucide-react'
+
+const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
+  // Use uploaded photo if set, otherwise fall back to default profile picture
+  const userPhoto = profile?.photoUrl || defaultProfile
+  const userName = profile?.name || 'Aiden Klein'
+
+  // Main navigation items for the budgeting app
+  const navItems = [
+    { key: 'home', label: 'Dashboard', icon: LayoutDashboard },
+    { key: 'accounts', label: 'Accounts', icon: Wallet },
+    { key: 'budgets', label: 'Budgets', icon: PieChart },
+    { key: 'transactions', label: 'Transactions', icon: ReceiptText },
+    { key: 'reports', label: 'Analytics', icon: BarChart3 },
+    { key: 'categories', label: 'Categories', icon: Tags },
+    { key: 'goals', label: 'Goals', icon: Target },
+  ]
+
   return (
-    <nav>
-      <button onClick={() => pageNav('home')}>
-        Home
-      </button>
+    <header className="hydra-navbar-wrapper">
+      <div className="hydra-navbar">
+        {/* Brand / Logo - clicking this takes the user back to the Dashboard */}
+        <div 
+          className="hydra-brand"
+          onClick={() => pageNav?.('home')}
+          role="button"
+          tabIndex={0}
+          title="Hydra Budgeting - Dashboard"
+        >
+          <img src={logo} alt="Hydra Budgeting" className="hydra-logo-img" />
+        </div>
 
-      <button onClick={() => pageNav('transactions')}>
-        Transactions
-      </button>
+        {/* Navigation links */}
+        <nav className="hydra-nav-links" aria-label="Main Navigation">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const isActive = currentNav === item.key || 
+              (item.key === 'budgets' && currentNav === 'explore') || 
+              (item.key === 'reports' && currentNav === 'category')
 
-      <button onClick={() => pageNav('category')}>
-        Categories
-      </button>
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={`hydra-nav-btn ${isActive ? 'active' : ''}`}
+                onClick={() => pageNav?.(item.key)}
+              >
+                <Icon size={16} className="nav-icon" />
+                <span>{item.label}</span>
+              </button>
+            )
+          })}
+        </nav>
 
-      <div>
-        👩 Michelle
+        {/* Photo ID avatar widget */}
+        <div className="hydra-profile-widget">
+          <button
+            type="button"
+            className={`hydra-photo-id-btn ${currentNav === 'profile' ? 'active' : ''}`}
+            onClick={() => pageNav?.('profile')}
+            title="Open Photo ID & Profile"
+          >
+            <div className="avatar-frame">
+              <img
+                src={userPhoto}
+                alt="Photo ID"
+                className="user-avatar-img"
+                onError={(e) => {
+                  e.target.onerror = null
+                  e.target.src = defaultProfile
+                }}
+              />
+              <span className="online-indicator" title="Active"></span>
+            </div>
+            <div className="user-info-text">
+              <span className="user-name">{userName}</span>
+              <span className="user-badge">
+                <UserCheck size={11} style={{ marginRight: '3px' }} />
+                Verified
+              </span>
+            </div>
+          </button>
+        </div>
       </div>
-    </nav>
+    </header>
   )
 }
 
