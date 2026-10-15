@@ -44,7 +44,6 @@ const Transactions = ({
     accountId: accounts[0]?.id || '',
     categoryId: categories.find(c => c.type === 'expenditure')?.id || categories[0]?.id || '',
     description: '',
-    tagsString: '',
   })
 
   // Filtered list
@@ -52,8 +51,7 @@ const Transactions = ({
     const matchesSearch =
       tx.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       tx.categoryName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      tx.accountName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      tx.tags?.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
+      tx.accountName?.toLowerCase().includes(searchTerm.toLowerCase())
 
     const matchesType = typeFilter === 'ALL' || tx.type === typeFilter
     const matchesAccount = accountFilter === 'ALL' || tx.accountId === accountFilter
@@ -78,9 +76,6 @@ const Transactions = ({
 
     const selectedAcc = accounts.find(a => a.id === formData.accountId) || accounts[0]
     const selectedCat = categories.find(c => c.id === formData.categoryId) || categories[0]
-    const tags = formData.tagsString
-      ? formData.tagsString.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean)
-      : []
 
     const newTx = {
       id: `tx-${Date.now()}`,
@@ -92,7 +87,6 @@ const Transactions = ({
       categoryId: selectedCat.id,
       categoryName: selectedCat.name,
       description: formData.description.trim(),
-      tags,
     }
 
     onAddTransaction(newTx)
@@ -104,7 +98,6 @@ const Transactions = ({
       accountId: accounts[0]?.id || '',
       categoryId: categories.find(c => c.type === 'expenditure')?.id || categories[0]?.id || '',
       description: '',
-      tagsString: '',
     })
   }
 
@@ -115,16 +108,12 @@ const Transactions = ({
 
     const selectedAcc = accounts.find(a => a.id === editingTx.accountId) || accounts[0]
     const selectedCat = categories.find(c => c.id === editingTx.categoryId) || categories[0]
-    const tags = typeof editingTx.tagsString === 'string'
-      ? editingTx.tagsString.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean)
-      : editingTx.tags || []
 
     onUpdateTransaction({
       ...editingTx,
       accountName: selectedAcc.name,
       categoryName: selectedCat.name,
       amount: Number(editingTx.amount),
-      tags,
     })
     setEditingTx(null)
   }
@@ -210,10 +199,8 @@ const Transactions = ({
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
           <div>
-            <h1 className="hydra-page-title">Transactions Ledger</h1>
-            <p className="hydra-page-subtitle">
-              Income, expenditure, and transfer records
-            </p>
+            <h1 className="hydra-page-title">Transactions </h1>
+            
           </div>
           <div className="header-actions">
             <button
@@ -251,7 +238,7 @@ const Transactions = ({
             <Search size={16} />
             <input
               type="text"
-              placeholder="Search description, category, tags..."
+              placeholder="Search description, category, account..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -298,11 +285,11 @@ const Transactions = ({
         {/* Ledger Summary Cards */}
         <div className="stats-row mini">
           <div className="stat-card">
-            <span className="stat-label">Filtered Income</span>
+            <span className="stat-label"> Income</span>
             <span className="stat-value positive">+R{totalFilteredIncome.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
           </div>
           <div className="stat-card">
-            <span className="stat-label">Filtered Expenditure</span>
+            <span className="stat-label">Expenditure</span>
             <span className="stat-value negative">-R{totalFilteredExpense.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
           </div>
           <div className="stat-card">
@@ -322,7 +309,6 @@ const Transactions = ({
                 <th>Description</th>
                 <th>Category</th>
                 <th>Account</th>
-                <th>Tags</th>
                 <th style={{ textAlign: 'right' }}>Amount</th>
                 <th style={{ textAlign: 'center' }}>Actions</th>
               </tr>
@@ -330,7 +316,7 @@ const Transactions = ({
             <tbody>
               {filteredTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="empty-table-cell">
+                  <td colSpan={6} className="empty-table-cell">
                     No transactions match the selected filters.
                   </td>
                 </tr>
@@ -349,15 +335,6 @@ const Transactions = ({
                         </span>
                       </td>
                       <td className="text-muted">{tx.accountName}</td>
-                      <td>
-                        <div className="tags-flex">
-                          {(tx.tags || []).map((tg, idx) => (
-                            <span key={idx} className="tag-pill">
-                              #{tg}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
                       <td style={{ textAlign: 'right' }} className="font-semibold">
                         <span className={`tx-amount ${isIncome ? 'income' : isTransfer ? 'transfer' : 'expense'}`}>
                           {isIncome ? '+R' : isTransfer ? '⇄ R' : '-R'}
@@ -370,10 +347,7 @@ const Transactions = ({
                             type="button"
                             className="icon-btn"
                             title="Edit Transaction"
-                            onClick={() => setEditingTx({
-                              ...tx,
-                              tagsString: (tx.tags || []).join(', ')
-                            })}
+                            onClick={() => setEditingTx({ ...tx })}
                           >
                             <Edit2 size={14} />
                           </button>
@@ -457,7 +431,7 @@ const Transactions = ({
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Woolworths groceries, Netflix, Freelance stipend"
+                    placeholder="e.g. "
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   />
@@ -491,26 +465,14 @@ const Transactions = ({
                   </div>
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Date *</label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.date}
-                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Tags (comma-separated)</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. food, essential, campus"
-                      value={formData.tagsString}
-                      onChange={(e) => setFormData({ ...formData, tagsString: e.target.value })}
-                    />
-                  </div>
+                <div className="form-group">
+                  <label>Date *</label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  />
                 </div>
 
                 <div className="modal-actions">
@@ -595,15 +557,6 @@ const Transactions = ({
                       ))}
                     </select>
                   </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Tags (comma-separated)</label>
-                  <input
-                    type="text"
-                    value={editingTx.tagsString}
-                    onChange={(e) => setEditingTx({ ...editingTx, tagsString: e.target.value })}
-                  />
                 </div>
 
                 <div className="modal-actions">

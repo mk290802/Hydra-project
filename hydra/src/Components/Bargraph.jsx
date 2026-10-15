@@ -18,7 +18,7 @@ import {
   PieChart as PieIcon
 } from 'lucide-react'
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#f97316', '#6366f1']
+const COLORS = ['#80d3f7', '#85ea9c', '#f3c981', '#f08bbe', '#b399ee', '#f8f68f', '#f38e82', '#8f90f9eb']
 
 const Bargraph = ({ pageNav, transactions = [], profile }) => {
   // Chart tab state: 'category' (bargraph), 'cashflow', or 'account'
@@ -82,10 +82,8 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
           <div>
-            <h1 className="hydra-page-title">Visual Analytics & Reports</h1>
-            <p className="hydra-page-subtitle">
-              Visual spending breakdowns and financial cashflow reports
-            </p>
+            <h1 className="hydra-page-title">Breakdown</h1>
+           
           </div>
           <div className="header-actions">
             <div className="chart-toggle-group">
@@ -117,14 +115,14 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
         {/* Highlight Metrics */}
         <div className="stats-row mini">
           <div className="stat-card">
-            <span className="stat-label">Total Outflow</span>
+            <span className="stat-label">Total expenses</span>
             <span className="stat-value negative">R{totalExpense.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            <span className="stat-note">Across all expense categories</span>
+           
           </div>
           <div className="stat-card">
-            <span className="stat-label">Total Inflow</span>
+            <span className="stat-label">Total Income</span>
             <span className="stat-value positive">R{totalIncome.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            <span className="stat-note">Stipends, tutoring & bursary</span>
+            
           </div>
           <div className="stat-card">
             <span className="stat-label">Top Expense Category</span>
@@ -185,7 +183,7 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
             {activeChart === 'cashflow' && (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={cashflowComparison} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(238, 228, 228, 0.94)" />
                   <XAxis dataKey="name" stroke="#9ca3af" tick={{ fill: '#d1d5db', fontSize: 14 }} />
                   <YAxis
                     stroke="#9ca3af"
@@ -194,8 +192,8 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0f172a',
-                      borderColor: '#334155',
+                      backgroundColor: '#dfe1e4',
+                      borderColor: '#d2d9e2',
                       borderRadius: '8px',
                       color: '#f8fafc',
                     }}
@@ -216,8 +214,8 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
                   <RechartsPie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
+                        backgroundColor: '#d1d6e2',
+                        borderColor: '#d7d8da',
                         borderRadius: '8px',
                         color: '#f8fafc',
                       }}
