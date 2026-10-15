@@ -69,7 +69,7 @@ app.delete('/api/categories/:id',(request,response) => {
   const category = categories.find(category => category.id === id)
 
   if(!category) {
-    return.response.status(404).json({error:'Category does not exist'})
+    return response.status(404).json({error:'Category does not exist'})
   }
 
   categories = categories.filter(category => category.id !== id)
