@@ -103,9 +103,6 @@ const SavingsGoals = ({
         <div className="page-header-row">
           <div>
             <h1 className="hydra-page-title">Savings Goals Tracker</h1>
-            <p className="hydra-page-subtitle">
-              Set personal target amounts by a date and track how much I've put aside
-            </p>
           </div>
           <div className="header-actions">
             <button
@@ -124,22 +121,16 @@ const SavingsGoals = ({
           <div className="stat-card">
             <span className="stat-label">Total Targeted Savings</span>
             <span className="stat-value">R{totalTarget.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            <span className="stat-note">Across {goals.length} active savings goals</span>
+            <span className="stat-note"></span>
           </div>
 
           <div className="stat-card">
             <span className="stat-label">Total Amount Put Aside</span>
             <span className="stat-value positive">R{totalSaved.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            <span className="stat-note">{overallProgress}% of target achieved</span>
+            <span className="stat-note"></span>
           </div>
 
-          <div className="stat-card">
-            <span className="stat-label">Remaining to Reach Target</span>
-            <span className="stat-value highlight">
-              R{Math.max(0, totalTarget - totalSaved).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-            </span>
-            <span className="stat-note">Target progress tracker</span>
-          </div>
+        
         </div>
 
         {/* Display all my savings goals in a card grid */}

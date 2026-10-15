@@ -83,9 +83,7 @@ const AddCategory = ({
         <div className="page-header-row">
           <div>
             <h1 className="hydra-page-title">Category Management</h1>
-            <p className="hydra-page-subtitle">
-              Income and expenditure categories for tracking and budgets
-            </p>
+           
           </div>
           <div className="header-actions">
             <button
