@@ -86,7 +86,7 @@ const Home = ({
               onClick={() => pageNav('profile')}
               role="button"
               tabIndex={0}
-              title="Click to view Photo ID"
+             
             >
               <img
                 src={currentDisplayPhoto}

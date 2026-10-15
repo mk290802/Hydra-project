@@ -63,10 +63,7 @@ const Accounts = ({
     .filter(a => a.type === 'Current' || a.type === 'Savings' || a.type === 'Investment')
     .reduce((sum, a) => sum + Number(a.balance), 0)
 
-  // Calculate physical cash total
-  const totalCashFunds = accounts
-    .filter(a => a.type === 'Cash')
-    .reduce((sum, a) => sum + Number(a.balance), 0)
+  
 
   // Handle adding a new bank account or cash fund
   const handleCreateAccount = (e) => {
@@ -139,9 +136,7 @@ const Accounts = ({
         <div className="page-header-row">
           <div>
             <h1 className="hydra-page-title">Bank Accounts & Cash</h1>
-            <p className="hydra-page-subtitle">
-              Track balances across bank accounts and physical cash
-            </p>
+           
           </div>
           <div className="header-actions">
             <button
@@ -167,11 +162,11 @@ const Accounts = ({
         {/* Financial Summary Cards for Bank and Cash Balances */}
         <div className="stats-row">
           <div className="stat-card">
-            <span className="stat-label">Total Net Funds</span>
+            <span className="stat-label">Total </span>
             <span className="stat-value positive">
               R{totalBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="stat-note">Combined bank accounts and physical cash</span>
+            
           </div>
 
           <div className="stat-card">
@@ -179,16 +174,10 @@ const Accounts = ({
             <span className="stat-value highlight">
               R{totalBankFunds.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="stat-note">{accounts.filter(a => a.type !== 'Cash').length} active bank accounts</span>
+           
           </div>
 
-          <div className="stat-card">
-            <span className="stat-label">Physical Cash on Hand</span>
-            <span className="stat-value">
-              R{totalCashFunds.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-            <span className="stat-note">Physical notes and wallet funds</span>
-          </div>
+         
         </div>
 
         {/* List of Bank Accounts and Cash */}
