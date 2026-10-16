@@ -3,7 +3,7 @@
 
 const express = require('express')
 // testing the data base connection 
-const db {db,createTables}= require('./database')
+const { db, createTables } = require('./database')
 
 const app = express()
 const PORT = 3001
@@ -113,6 +113,12 @@ app.delete('/api/categories/:id', (request, response) => {
   response.status(204).end()
 })
 
-app.listen(PORT, () => {
-  console.log(`Hydra backend is running on port ${PORT}`)
-})
+async function startServer() {
+  await createTables() 
+
+  app.listen(PORT ,() => {
+    console.log('Hydra backend is running on port ${PORT}')
+  })
+}
+
+startServer()
