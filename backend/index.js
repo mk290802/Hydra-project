@@ -1,8 +1,7 @@
 
-
-
 const express = require('express')
-// testing the data base connection 
+
+// Connect to the PGlite database
 const { db, createTables } = require('./database')
 
 const app = express()
@@ -10,19 +9,29 @@ const PORT = 3001
 
 app.use(express.json())
 
-let categories = []
-
+// Welcome route
 app.get('/', (request, response) => {
   response.send('Welcome to the Hydra backend!')
 })
 
-app.get('/api/categories', (request, response) => {
-  response.json(categories)
+// GET: Get all categories from the database
+app.get('/api/categories', async (request, response) => {
+  try {
+    const result = await db.query(
+      'SELECT * FROM categories ORDER BY id'
+    )
+
+    response.json(result.rows)
+  } catch (error) {
+    console.error(error)
+    response.status(500).json({
+      error: 'Unable to get the categories'
+    })
+  }
 })
 
-// here i want to be able to add categories
-
-app.post('/api/categories', (request, response) => {
+// Add a new category
+app.post('/api/categories', async (request, response) => {
   const body = request.body
 
   if (
@@ -38,35 +47,41 @@ app.post('/api/categories', (request, response) => {
     })
   }
 
-  const category = {
-    id: Date.now(),
-    name: body.name.trim(),
-    budget: Number(body.budget),
-    spent: 0
+  try {
+    const result = await db.query(
+      `INSERT INTO categories (name, budget, spent)
+       VALUES ($1, $2, $3)
+       RETURNING *`,
+      [body.name.trim(), Number(body.budget), 0]
+    )
+
+    response.status(201).json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    response.status(500).json({
+      error: 'Unable to create the category'
+    })
   }
-
-  categories = categories.concat(category)
-
-  response.status(201).json(category)
 })
 
-//now i want to try and be able to update the categories
-
-app.put('/api/categories/:id', (request, response) => {
+// Update an existing category
+app.put('/api/categories/:id', async (request, response) => {
   const id = Number(request.params.id)
   const body = request.body
 
-  const category = categories.find(category => category.id === id)
-
-  if (!category) {
-    return response.status(404).json({ error: 'Category not found' })
+  if (!Number.isInteger(id) || id <= 0) {
+    return response.status(400).json({
+      error: 'Invalid category ID'
+    })
   }
 
   if (
     body.name !== undefined &&
     (typeof body.name !== 'string' || body.name.trim() === '')
   ) {
-    return response.status(400).json({ error: 'Category name cannot be empty' })
+    return response.status(400).json({
+      error: 'Category name cannot be empty'
+    })
   }
 
   if (
@@ -82,43 +97,84 @@ app.put('/api/categories/:id', (request, response) => {
     })
   }
 
-  const updatedCategory = {
-    ...category,
-    name: body.name !== undefined ? body.name.trim() : category.name,
-    budget: body.budget !== undefined
-      ? Number(body.budget)
-      : category.budget
+  if (body.name === undefined && body.budget === undefined) {
+    return response.status(400).json({
+      error: 'Please provide a category name or budget to update'
+    })
   }
 
-  categories = categories.map(category =>
-    category.id === id ? updatedCategory : category
-  )
+  try {
+    const result = await db.query(
+      `UPDATE categories
+       SET name = COALESCE($1, name),
+           budget = COALESCE($2, budget)
+       WHERE id = $3
+       RETURNING *`,
+      [
+        body.name !== undefined ? body.name.trim() : null,
+        body.budget !== undefined ? Number(body.budget) : null,
+        id
+      ]
+    )
 
-  response.json(updatedCategory)
+    if (result.rows.length === 0) {
+      return response.status(404).json({
+        error: 'Category not found'
+      })
+    }
+
+    response.json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    response.status(500).json({
+      error: 'Unable to update the category'
+    })
+  }
 })
 
-//I want to able to be able to delete categories now
-
-app.delete('/api/categories/:id', (request, response) => {
+// Delete a category
+app.delete('/api/categories/:id', async (request, response) => {
   const id = Number(request.params.id)
 
-  const category = categories.find(category => category.id === id)
-
-  if (!category) {
-    return response.status(404).json({ error: 'Category does not exist' })
+  if (!Number.isInteger(id) || id <= 0) {
+    return response.status(400).json({
+      error: 'Invalid category ID'
+    })
   }
 
-  categories = categories.filter(category => category.id !== id)
+  try {
+    const result = await db.query(
+      'DELETE FROM categories WHERE id = $1 RETURNING id',
+      [id]
+    )
 
-  response.status(204).end()
+    if (result.rows.length === 0) {
+      return response.status(404).json({
+        error: 'Category does not exist'
+      })
+    }
+
+    response.status(204).end()
+  } catch (error) {
+    console.error(error)
+    response.status(500).json({
+      error: 'Unable to delete the category'
+    })
+  }
 })
 
+// Start the server after creating the database tables
 async function startServer() {
-  await createTables() 
+  try {
+    await createTables()
 
-  app.listen(PORT ,() => {
-    console.log('Hydra backend is running on port ${PORT}')
-  })
+    app.listen(PORT, () => {
+      console.log(`Hydra backend is running on port ${PORT}`)
+    })
+  } catch (error) {
+    console.error('Unable to start the Hydra backend:', error)
+    process.exitCode = 1
+  }
 }
 
 startServer()
