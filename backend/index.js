@@ -64,8 +64,9 @@ app.post('/api/categories', async (request, response) => {
   }
 })
 
-// Update an existing category
-app.put('/api/categories/:id', async (request, response) => {
+
+ // PUT: Update an existing category
+ app.put('/api/categories/:id', async (request, response) => {
   const id = Number(request.params.id)
   const body = request.body
 
@@ -75,6 +76,7 @@ app.put('/api/categories/:id', async (request, response) => {
     })
   }
 
+  // Check the category name
   if (
     body.name !== undefined &&
     (typeof body.name !== 'string' || body.name.trim() === '')
@@ -84,6 +86,7 @@ app.put('/api/categories/:id', async (request, response) => {
     })
   }
 
+  // Check the budget
   if (
     body.budget !== undefined &&
     (
@@ -97,9 +100,28 @@ app.put('/api/categories/:id', async (request, response) => {
     })
   }
 
-  if (body.name === undefined && body.budget === undefined) {
+  // Check the amount spent
+  if (
+    body.spent !== undefined &&
+    (
+      body.spent === '' ||
+      !Number.isFinite(Number(body.spent)) ||
+      Number(body.spent) < 0
+    )
+  ) {
     return response.status(400).json({
-      error: 'Please provide a category name or budget to update'
+      error: 'Spent must be a valid non-negative number'
+    })
+  }
+
+  // Make sure there is something to update
+  if (
+    body.name === undefined &&
+    body.budget === undefined &&
+    body.spent === undefined
+  ) {
+    return response.status(400).json({
+      error: 'Please provide a name, budget or spent amount to update'
     })
   }
 
@@ -107,12 +129,14 @@ app.put('/api/categories/:id', async (request, response) => {
     const result = await db.query(
       `UPDATE categories
        SET name = COALESCE($1, name),
-           budget = COALESCE($2, budget)
-       WHERE id = $3
+           budget = COALESCE($2, budget),
+           spent = COALESCE($3, spent)
+       WHERE id = $4
        RETURNING *`,
       [
         body.name !== undefined ? body.name.trim() : null,
         body.budget !== undefined ? Number(body.budget) : null,
+        body.spent !== undefined ? Number(body.spent) : null,
         id
       ]
     )
