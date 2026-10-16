@@ -3,7 +3,7 @@
 
 const express = require('express')
 // testing the data base connection 
-const db = require('./database')
+const db {db,createTables}= require('./database')
 
 const app = express()
 const PORT = 3001
