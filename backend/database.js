@@ -17,7 +17,7 @@ async function createTables() {
 // creating a table that stores transactions entered by the user 
   await db.exec(`
     CREATE TABLE IF NOT EXISTS transactions(
-    id SERIAL PRIMARY KeyboardEvent,
+    id SERIAL PRIMARY KEY,
     type TEXT NOT null,
     amount NUMERIC NOT null,
   
