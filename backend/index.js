@@ -189,7 +189,7 @@ app.delete('/api/categories/:id', async (request, response) => {
 
 //Below here I have now placed the transaction routes
 
-/ GET all transactions 
+// getting all the transactions 
 app.get('/api/transactions', async (req, res) => {
   try {
     const result = await db.query(
@@ -202,7 +202,7 @@ app.get('/api/transactions', async (req, res) => {
   }
 })
 
-/ GET one transaction 
+// getting only one transaction 
 app.get('/api/transactions/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
