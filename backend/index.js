@@ -10,16 +10,29 @@ const PORT = 3001
 app.use(express.json())
 
 // Welcome route
-app.get('/', (request, response) => {
-  response.send('Welcome to the Hydra backend!')
-})
 
-// GET: Get all categories from the database
 app.get('/api/categories', async (request, response) => {
   try {
-    const result = await db.query(
-      'SELECT * FROM categories ORDER BY id'
-    )
+    const result = await db.query(`
+      SELECT
+        c.id,
+        c.name,
+        c.budget,
+        COALESCE(
+          SUM(
+            CASE
+              WHEN t.type = 'expense' THEN t.amount
+              ELSE 0
+            END
+          ),
+          0
+        ) AS spent
+      FROM categories c
+      LEFT JOIN transactions t
+        ON c.id = t.category_id
+      GROUP BY c.id, c.name, c.budget
+      ORDER BY c.id
+    `)
 
     response.json(result.rows)
   } catch (error) {
@@ -29,6 +42,7 @@ app.get('/api/categories', async (request, response) => {
     })
   }
 })
+
 
 // Add a new category
 app.post('/api/categories', async (request, response) => {
@@ -385,9 +399,11 @@ app.delete('/api/transactions/:id', async (req, res) => {
     res.status(500).json({ error: 'Failed to delete transaction' })
   }
 })
+
+
 //linking our categories to transactions 
 
-/* GET transactions for one category */
+
 app.get('/api/categories/:id/transactions', async (req, res) => {
   try {
     const id = Number(req.params.id)
