@@ -385,6 +385,32 @@ app.delete('/api/transactions/:id', async (req, res) => {
     res.status(500).json({ error: 'Failed to delete transaction' })
   }
 })
+//linking our categories to transactions 
+
+/* GET transactions for one category */
+app.get('/api/categories/:id/transactions', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({
+        error: 'Invalid category ID'
+      })
+    }
+
+    const result = await db.query(
+      'SELECT * FROM transactions WHERE category_id = $1',
+      [id]
+    )
+
+    res.json(result.rows)
+  } catch (error) {
+    res.status(500).json({
+      error: 'Failed to get category transactions'
+    })
+  }
+})
+
 
 // Start the server after creating the database tables
 async function startServer() {
