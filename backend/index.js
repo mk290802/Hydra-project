@@ -187,6 +187,205 @@ app.delete('/api/categories/:id', async (request, response) => {
   }
 })
 
+//Below here I have now placed the transaction routes
+
+/ GET all transactions 
+app.get('/api/transactions', async (req, res) => {
+  try {
+    const result = await db.query(
+      'SELECT * FROM transactions ORDER BY date DESC'
+    )
+
+    res.json(result.rows)
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to get transactions' })
+  }
+})
+
+/ GET one transaction 
+app.get('/api/transactions/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({ error: 'Invalid transaction ID' })
+    }
+
+    const result = await db.query(
+      'SELECT * FROM transactions WHERE id = $1',
+      [id]
+    )
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Transaction not found' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to get transaction' })
+  }
+})
+
+//creating a transaction 
+app.post('/api/transactions', async (req, res) => {
+  try {
+    const { type, amount, date, category_id } = req.body
+
+    if (!['income', 'expense'].includes(type)) {
+      return res.status(400).json({
+        error: 'Type must be income or expense'
+      })
+    }
+
+    if (
+      amount === undefined ||
+      amount === null ||
+      amount === '' ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0
+    ) {
+      return res.status(400).json({
+        error: 'Please enter a valid amount'
+      })
+    }
+
+    if (
+      date &&
+      (isNaN(Date.parse(date)) ||
+       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+       new Date(date).toISOString().slice(0, 10) !== date)
+    ) {
+      return res.status(400).json({ error: 'Please use this format YYYY-MM-DD' })
+    }
+
+    if (
+      category_id !== undefined &&
+      category_id !== null &&
+      (!Number.isInteger(Number(category_id)) || Number(category_id) < 1)
+    ) {
+      return res.status(400).json({ error: 'Invalid category ID' })
+    }
+
+    const result = await db.query(
+      `INSERT INTO transactions (type, amount, date, category_id)
+       VALUES ($1, $2, COALESCE($3::date, CURRENT_DATE), $4)
+       RETURNING *`,
+      [
+        type,
+        Number(amount),
+        date || null,
+        category_id == null ? null : Number(category_id)
+      ]
+    )
+
+    res.status(201).json(result.rows[0])
+  } catch (error) {
+    if (error.code === '23503') {
+      return res.status(400).json({ error: 'Category does not exist' })
+    }
+
+    res.status(500).json({ error: 'Failed to create transaction' })
+  }
+})
+
+// updating a transaction
+app.put('/api/transactions/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+    const { type, amount, date, category_id } = req.body
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({ error: 'Invalid transaction ID' })
+    }
+
+    if (!['income', 'expense'].includes(type)) {
+      return res.status(400).json({
+        error: 'Type must be income or expense'
+      })
+    }
+
+    if (
+      amount === undefined ||
+      amount === null ||
+      amount === '' ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0
+    ) {
+      return res.status(400).json({
+        error: 'Amount must be a number greater than zero in rands'
+      })
+    }
+
+    if (
+      date &&
+      (isNaN(Date.parse(date)) ||
+       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+       new Date(date).toISOString().slice(0, 10) !== date)
+    ) {
+      return res.status(400).json({ error: 'Invalid date. Use YYYY-MM-DD' })
+    }
+
+    if (
+      category_id !== undefined &&
+      category_id !== null &&
+      (!Number.isInteger(Number(category_id)) || Number(category_id) < 1)
+    ) {
+      return res.status(400).json({ error: 'Invalid category ID' })
+    }
+
+    const result = await db.query(
+      `UPDATE transactions
+       SET type = $1, amount = $2,
+           date = COALESCE($3::date, date),
+           category_id = $4
+       WHERE id = $5
+       RETURNING *`,
+      [
+        type,
+        Number(amount),
+        date || null,
+        category_id == null ? null : Number(category_id),
+        id
+      ]
+    )
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Transaction not found' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    if (error.code === '23503') {
+      return res.status(400).json({ error: 'Category does not exist' })
+    }
+
+    res.status(500).json({ error: 'Failed to update transaction' })
+  }
+})
+
+// deleting a transaction
+app.delete('/api/transactions/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({ error: 'Invalid transaction ID' })
+    }
+
+    const result = await db.query(
+      'DELETE FROM transactions WHERE id = $1 RETURNING id'
+    , [id])
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Transaction not found' })
+    }
+
+    res.json({ message: 'Transaction deleted successfully' })
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to delete transaction' })
+  }
+})
+
 // Start the server after creating the database tables
 async function startServer() {
   try {
