@@ -378,17 +378,27 @@ app.get('/api/transactions/:id', async (req, res) => {
   }
 })
 
-//creating a transaction 
-app.post('/api/transactions', async (req, res) => {
-  try {
-    const { type, amount, date, category_id } = req.body
 
+ // Creating a transaction
+ app.post('/api/transactions', async (req, res) => {
+  try {
+    const {
+      type,
+      amount,
+      date,
+      category_id,
+      account_id,
+      description = ''
+    } = req.body
+
+    // Checking the  transaction type
     if (!['income', 'expense'].includes(type)) {
       return res.status(400).json({
         error: 'Type must be income or expense'
       })
     }
 
+    // Checking the amount
     if (
       amount === undefined ||
       amount === null ||
@@ -401,44 +411,86 @@ app.post('/api/transactions', async (req, res) => {
       })
     }
 
-    if (
-      date &&
-      (isNaN(Date.parse(date)) ||
-       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-       new Date(date).toISOString().slice(0, 10) !== date)
-    ) {
-      return res.status(400).json({ error: 'Please use this format YYYY-MM-DD' })
+    // Checking the description
+    if (typeof description !== 'string') {
+      return res.status(400).json({
+        error: 'Description must be text'
+      })
     }
 
+    // Checking the date if provided
+    if (
+      date &&
+      (
+        typeof date !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0, 10) !== date
+      )
+    ) {
+      return res.status(400).json({
+        error: 'Please use a valid date in YYYY-MM-DD format'
+      })
+    }
+
+    // Checking the  category ID if provided
     if (
       category_id !== undefined &&
       category_id !== null &&
-      (!Number.isInteger(Number(category_id)) || Number(category_id) < 1)
+      category_id !== '' &&
+      (!Number.isInteger(Number(category_id)) ||
+       Number(category_id) < 1)
     ) {
-      return res.status(400).json({ error: 'Invalid category ID' })
+      return res.status(400).json({
+        error: 'Invalid category ID'
+      })
     }
 
+    // Checking the  account ID if provided
+    if (
+      account_id !== undefined &&
+      account_id !== null &&
+      account_id !== '' &&
+      (!Number.isInteger(Number(account_id)) ||
+       Number(account_id) < 1)
+    ) {
+      return res.status(400).json({
+        error: 'Invalid account ID'
+      })
+    }
+
+    // Saving the transaction
     const result = await db.query(
-      `INSERT INTO transactions (type, amount, date, category_id)
-       VALUES ($1, $2, COALESCE($3::date, CURRENT_DATE), $4)
-       RETURNING *`,
-      [
-        type,
-        Number(amount),
-        date || null,
-        category_id == null ? null : Number(category_id)
-      ]
+     `INSERT INTO transactions
+  (type, amount, date, category_id, account_id)
+ VALUES
+  ($1, $2, COALESCE($3::date, CURRENT_DATE), $4, $5)
+ RETURNING *`,
+ [
+  type,
+  Number(amount),
+  date || null,
+  category_id ? Number(category_id) : null,
+  account_id ? Number(account_id) : null
+]
     )
 
     res.status(201).json(result.rows[0])
   } catch (error) {
+    console.error(error)
+
     if (error.code === '23503') {
-      return res.status(400).json({ error: 'Category does not exist' })
+      return res.status(400).json({
+        error: 'The selected category or account does not exist'
+      })
     }
 
-    res.status(500).json({ error: 'Failed to create transaction' })
+    res.status(500).json({
+      error: 'Failed to create transaction'
+    })
   }
 })
+
 
 // updating a transaction
 app.put('/api/transactions/:id', async (req, res) => {
