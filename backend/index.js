@@ -10,6 +10,10 @@ const PORT = 3001
 app.use(express.json())
 
 // Welcome route
+// Welcome route
+app.get('/', (request, response) => {
+  response.send('Welcome to the Hydra backend!')
+})
 
 app.get('/api/categories', async (request, response) => {
   try {
