@@ -433,25 +433,24 @@ app.get('/api/categories/:id/transactions', async (req, res) => {
 
 
  // Bar graph backend api
- app.get('/api/reports/category-spending', async (request, response) => {
+ 
+app.get('/api/reports/category-spending', async (request, response) => {
   try {
     const result = await db.query(`
       SELECT
         c.name AS category,
-        COALESCE(
-          SUM(
-            CASE
-              WHEN t.type = 'expense' THEN t.amount
-              ELSE 0
-            END
-          ),
-          0
-        ) AS amount
+        COALESCE(SUM(t.amount), 0) AS amount
       FROM categories c
       LEFT JOIN transactions t
         ON c.id = t.category_id
+        AND t.type = 'expense'
+        AND t.date >= DATE_TRUNC('month', CURRENT_DATE)::date
+        AND t.date < (
+          DATE_TRUNC('month', CURRENT_DATE)
+          + INTERVAL '1 month'
+        )::date
       GROUP BY c.id, c.name
-      ORDER BY c.name
+      ORDER BY c.name;
     `)
 
     response.json(result.rows)
@@ -463,6 +462,7 @@ app.get('/api/categories/:id/transactions', async (req, res) => {
     })
   }
 })
+
 
 
 
