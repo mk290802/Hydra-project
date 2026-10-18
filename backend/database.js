@@ -1,10 +1,11 @@
-// creating a database file 
-const {PGlite} = require('@electric-sql/pglite')
+
+const { PGlite } = require('@electric-sql/pglite')
 const db = new PGlite('./hydra-data')
 
 
-// creating categories tables 
+// creating a categories sql table 
 async function createTables() {
+  
   await db.exec(`
     CREATE TABLE IF NOT EXISTS categories (
       id SERIAL PRIMARY KEY,
@@ -14,20 +15,39 @@ async function createTables() {
     );
   `)
 
-// creating a table that stores transactions entered by the user 
+  // creating an accounts table
   await db.exec(`
-    CREATE TABLE IF NOT EXISTS transactions(
-    id SERIAL PRIMARY KEY,
-    type TEXT NOT null,
-    amount NUMERIC NOT null,
-  
-    date DATE NOT NULL DEFAULT CURRENT_DATE,
-    category_id INTEGER REFERENCES categories(id)
+    CREATE TABLE IF NOT EXISTS accounts (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL,
+      opening_balance NUMERIC NOT NULL DEFAULT 0
     );
-    `)
+  `)
+
+  // creating a transactions table
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS transactions (
+      id SERIAL PRIMARY KEY,
+      type TEXT NOT NULL,
+      amount NUMERIC NOT NULL,
+      date DATE NOT NULL DEFAULT CURRENT_DATE,
+      category_id INTEGER REFERENCES categories(id),
+      description TEXT NOT NULL DEFAULT '',
+      account_id INTEGER REFERENCES accounts(id)
+    );
+  `)
+
+  //  adding  missing fields to an existing database
+  await db.exec(`
+    ALTER TABLE transactions
+    ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
+  `)
+
+  await db.exec(`
+    ALTER TABLE transactions
+    ADD COLUMN IF NOT EXISTS account_id INTEGER REFERENCES accounts(id);
+  `)
 }
 
 module.exports = { db, createTables }
-
-
-
