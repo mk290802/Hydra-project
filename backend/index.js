@@ -205,6 +205,140 @@ app.delete('/api/categories/:id', async (request, response) => {
   }
 })
 
+
+
+
+// Viewing  all accounts
+app.get('/api/accounts', async (req, res) => {
+  try {
+    const result = await db.query(`
+      SELECT * FROM accounts
+      ORDER BY id
+    `)
+
+    res.json(result.rows)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Failed to fetch accounts' })
+  }
+})
+
+// Creating  a new account
+app.post('/api/accounts', async (req, res) => {
+  try {
+    const { name, type, opening_balance = 0 } = req.body
+
+    if (!name || !name.trim() || !type || !type.trim()) {
+      return res.status(400).json({
+        error: 'Account name and type are required'
+      })
+    }
+
+    const balance = Number(opening_balance)
+
+    if (!Number.isFinite(balance)) {
+      return res.status(400).json({
+        error: 'Opening balance must be a valid number'
+      })
+    }
+
+    const result = await db.query(`
+      INSERT INTO accounts (name, type, opening_balance)
+      VALUES ($1, $2, $3)
+      RETURNING *
+    `, [name.trim(), type.trim(), balance])
+
+    res.status(201).json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Failed to create account' })
+  }
+})
+
+// Updating an account
+app.put('/api/accounts/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+    const { name, type, opening_balance } = req.body
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid account ID' })
+    }
+
+    if (
+      (name !== undefined && (typeof name !== 'string' || !name.trim())) ||
+      (type !== undefined && (typeof type !== 'string' || !type.trim()))
+    ) {
+      return res.status(400).json({
+        error: 'Account name and type cannot be empty'
+      })
+    }
+
+    if (
+      opening_balance !== undefined &&
+      (opening_balance === '' || !Number.isFinite(Number(opening_balance)))
+    ) {
+      return res.status(400).json({
+        error: 'Opening balance must be a valid number'
+      })
+    }
+
+    const result = await db.query(`
+      UPDATE accounts
+      SET
+        name = COALESCE($1, name),
+        type = COALESCE($2, type),
+        opening_balance = COALESCE($3, opening_balance)
+      WHERE id = $4
+      RETURNING *
+    `, [
+      name === undefined ? null : name.trim(),
+      type === undefined ? null : type.trim(),
+      opening_balance === undefined ? null : Number(opening_balance),
+      id
+    ])
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Account not found' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Failed to update account' })
+  }
+})
+
+// Deleting an account
+app.delete('/api/accounts/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid account ID' })
+    }
+
+    const result = await db.query(`
+      DELETE FROM accounts
+      WHERE id = $1
+      RETURNING id
+    `, [id])
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Account not found' })
+    }
+
+    res.json({ message: 'Account deleted successfully' })
+  } catch (error) {
+    console.error(error)
+
+    res.status(409).json({
+      error: 'Account could not be deleted. It may have transactions linked to it.'
+    })
+  }
+})
+
+
 //Below here I have now placed the transaction routes
 
 // getting all the transactions 
