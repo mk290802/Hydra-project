@@ -1,17 +1,15 @@
+
 import { useState } from 'react'
 import Home from './Components/home'
-import AddCategory from './Components/category'
-import Login from './Components/login'
 import Bargraph from './Components/Bargraph.jsx'
 import BudgetTable from './Components/Table.jsx'
 
 const App = () => {
   const [nav, pageNav] = useState('explore')
-
   const [categories, setCategories] = useState([])
-
   const [transactions, setTransactions] = useState([])
 
+  // Add a new category
   const addCategory = (name, icon) => {
     const newCategory = {
       id: Date.now(),
@@ -19,10 +17,11 @@ const App = () => {
       symbol: icon
     }
 
-    setCategories(categories.concat(newCategory))
+    setCategories(prev => prev.concat(newCategory))
     pageNav('home')
   }
 
+  // Add income
   const addIncome = (amount, source) => {
     const newTransaction = {
       id: Date.now(),
@@ -31,9 +30,10 @@ const App = () => {
       source: source
     }
 
-    setTransactions(transactions.concat(newTransaction))
+    setTransactions(prev => prev.concat(newTransaction))
   }
 
+  // Add spending
   const addSpending = (amount, category) => {
     const newTransaction = {
       id: Date.now(),
@@ -42,17 +42,19 @@ const App = () => {
       category: category
     }
 
-    setTransactions(transactions.concat(newTransaction))
+    setTransactions(prev => prev.concat(newTransaction))
   }
 
   return (
     <div>
-
       {nav === 'home' && (
         <Home
           categories={categories}
           transactions={transactions}
           pageNav={pageNav}
+          addCategory={addCategory}
+          addIncome={addIncome}
+          addSpending={addSpending}
         />
       )}
 
@@ -63,7 +65,6 @@ const App = () => {
       {nav === 'explore' && (
         <BudgetTable />
       )}
-
     </div>
   )
 }
