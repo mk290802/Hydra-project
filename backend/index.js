@@ -9,7 +9,7 @@ const PORT = 3001
 
 app.use(express.json())
 
-// Welcome route
+
 // Welcome route
 app.get('/', (request, response) => {
   response.send('Welcome to the Hydra backend!')
@@ -430,6 +430,40 @@ app.get('/api/categories/:id/transactions', async (req, res) => {
     })
   }
 })
+
+
+ // Bar graph backend api
+ app.get('/api/reports/category-spending', async (request, response) => {
+  try {
+    const result = await db.query(`
+      SELECT
+        c.name AS category,
+        COALESCE(
+          SUM(
+            CASE
+              WHEN t.type = 'expense' THEN t.amount
+              ELSE 0
+            END
+          ),
+          0
+        ) AS amount
+      FROM categories c
+      LEFT JOIN transactions t
+        ON c.id = t.category_id
+      GROUP BY c.id, c.name
+      ORDER BY c.name
+    `)
+
+    response.json(result.rows)
+  } catch (error) {
+    console.error('Error loading category spending:', error)
+
+    response.status(500).json({
+      error: 'Unable to load category spending'
+    })
+  }
+})
+
 
 
 // Start the server after creating the database tables
