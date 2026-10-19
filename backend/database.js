@@ -15,15 +15,22 @@ async function createTables() {
     );
   `)
 
+ 
   // creating an accounts table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS accounts (
       id SERIAL PRIMARY KEY,
-      name TEXT NOT NULL,
-      type TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('Bank', 'Cash', 'Savings')),
       opening_balance NUMERIC NOT NULL DEFAULT 0
     );
   `)
+
+  // removing the  name field from an existing database
+  await db.exec(`
+    ALTER TABLE accounts
+    DROP COLUMN IF EXISTS name;
+  `)
+
 
   // creating a transactions table
   await db.exec(`
