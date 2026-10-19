@@ -1,11 +1,12 @@
 
+
 const { PGlite } = require('@electric-sql/pglite')
 const db = new PGlite('./hydra-data')
 
 
 // creating a categories sql table 
 async function createTables() {
-  
+
   await db.exec(`
     CREATE TABLE IF NOT EXISTS categories (
       id SERIAL PRIMARY KEY,
@@ -15,7 +16,7 @@ async function createTables() {
     );
   `)
 
- 
+
   // creating an accounts table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS accounts (
@@ -25,10 +26,22 @@ async function createTables() {
     );
   `)
 
-  // removing the  name field from an existing database
+  // removing the  name an existing database
   await db.exec(`
     ALTER TABLE accounts
     DROP COLUMN IF EXISTS name;
+  `)
+
+  // adding the account type constraint to an existing database
+  await db.exec(`
+    ALTER TABLE accounts
+    DROP CONSTRAINT IF EXISTS accounts_type_check;
+  `)
+
+  await db.exec(`
+    ALTER TABLE accounts
+    ADD CONSTRAINT accounts_type_check
+    CHECK (type IN ('Bank', 'Cash', 'Savings'));
   `)
 
 

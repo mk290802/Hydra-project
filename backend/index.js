@@ -1,5 +1,6 @@
 
 
+
 const express = require('express')
 const { db, createTables } = require('./database')
 
@@ -28,7 +29,7 @@ function validId(id) {
 
 // checking  dates written as YYYY-MM-DD
 function validDate(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
 
   const parsed = new Date(date)
 
@@ -245,7 +246,6 @@ app.get('/api/accounts', async (req, res) => {
     const result = await db.query(`
       SELECT
         a.id,
-        a.type AS name,
         a.type,
         a.opening_balance,
         a.opening_balance
@@ -272,9 +272,7 @@ app.get('/api/accounts', async (req, res) => {
 })
 
 // Get one account
-
- // Get one account
- app.get('/api/accounts/:id', async (req, res) => {
+app.get('/api/accounts/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
 
@@ -336,9 +334,9 @@ app.post('/api/accounts', async (req, res) => {
     }
 
     const result = await db.query(`
-      INSERT INTO accounts (name, type, opening_balance)
-      VALUES ($1, $1, $2)
-      RETURNING id, type AS name, type, opening_balance
+      INSERT INTO accounts (type, opening_balance)
+      VALUES ($1, $2)
+      RETURNING id, type, opening_balance
     `, [type, Number(opening_balance)])
 
     res.status(201).json(result.rows[0])
@@ -383,11 +381,10 @@ app.put('/api/accounts/:id', async (req, res) => {
 
     const result = await db.query(`
       UPDATE accounts
-      SET name = COALESCE($1, name),
-          type = COALESCE($1, type),
+      SET type = COALESCE($1, type),
           opening_balance = COALESCE($2, opening_balance)
       WHERE id = $3
-      RETURNING id, type AS name, type, opening_balance
+      RETURNING id, type, opening_balance
     `, [
       type === undefined ? null : type,
       opening_balance === undefined ? null : Number(opening_balance),
@@ -441,42 +438,80 @@ app.delete('/api/accounts/:id', async (req, res) => {
 
 
 // Get all transactions
-
- // Get all current balances
- app.get('/api/accounts', async (req, res) => {
+app.get('/api/transactions', async (req, res) => {
   try {
     const result = await db.query(`
       SELECT
-        a.id,
-        a.type,
-        a.opening_balance,
-        a.opening_balance
-          + COALESCE(
-              SUM(
-                CASE
-                  WHEN t.type = 'income' THEN t.amount
-                  WHEN t.type = 'expense' THEN -t.amount
-                  ELSE 0
-                END
-              ), 0
-            ) AS balance
-      FROM accounts a
-      LEFT JOIN transactions t ON t.account_id = a.id
-      GROUP BY a.id, a.type, a.opening_balance
-      ORDER BY a.id
+        t.id,
+        t.type,
+        t.amount,
+        t.date,
+        t.category_id,
+        c.name AS category_name,
+        t.account_id,
+        a.type AS account_type,
+        t.description
+      FROM transactions t
+      LEFT JOIN categories c ON c.id = t.category_id
+      LEFT JOIN accounts a ON a.id = t.account_id
+      ORDER BY t.date DESC, t.id DESC
     `)
 
     res.json(result.rows)
   } catch (error) {
     console.error(error)
-    res.status(500).json({ error: 'Unable to get accounts' })
+    res.status(500).json({ error: 'Unable to get transactions' })
+  }
+})
+
+// Getting  one transaction
+app.get('/api/transactions/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+
+    if (!validId(id)) {
+      return res.status(400).json({ error: 'Invalid transaction ID' })
+    }
+
+    const result = await db.query(`
+      SELECT
+        t.id,
+        t.type,
+        t.amount,
+        t.date,
+        t.category_id,
+        c.name AS category_name,
+        t.account_id,
+        a.type AS account_type,
+        t.description
+      FROM transactions t
+      LEFT JOIN categories c ON c.id = t.category_id
+      LEFT JOIN accounts a ON a.id = t.account_id
+      WHERE t.id = $1
+    `, [id])
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Transaction not found' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Unable to get transaction' })
   }
 })
 
 // Creating  a transaction
 app.post('/api/transactions', async (req, res) => {
   try {
-    const { type, amount, date, category_id, account_id } = req.body
+    const {
+      type,
+      amount,
+      date,
+      category_id,
+      account_id,
+      description = ''
+    } = req.body
 
     if (!['income', 'expense'].includes(type)) {
       return res.status(400).json({
@@ -518,18 +553,23 @@ app.post('/api/transactions', async (req, res) => {
       return res.status(400).json({ error: 'Invalid account ID' })
     }
 
+    if (typeof description !== 'string') {
+      return res.status(400).json({ error: 'Description must be text' })
+    }
+
     const result = await db.query(`
       INSERT INTO transactions
-        (type, amount, date, category_id, account_id)
+        (type, amount, date, category_id, account_id, description)
       VALUES
-        ($1, $2, COALESCE($3::date, CURRENT_DATE), $4, $5)
+        ($1, $2, COALESCE($3::date, CURRENT_DATE), $4, $5, $6)
       RETURNING *
     `, [
       type,
       Number(amount),
       date || null,
       category_id ? Number(category_id) : null,
-      account_id ? Number(account_id) : null
+      account_id ? Number(account_id) : null,
+      description.trim()
     ])
 
     res.status(201).json(result.rows[0])
@@ -550,7 +590,14 @@ app.post('/api/transactions', async (req, res) => {
 app.put('/api/transactions/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
-    const { type, amount, date, category_id, account_id } = req.body
+    const {
+      type,
+      amount,
+      date,
+      category_id,
+      account_id,
+      description
+    } = req.body
 
     if (!validId(id)) {
       return res.status(400).json({ error: 'Invalid transaction ID' })
@@ -572,7 +619,12 @@ app.put('/api/transactions/:id', async (req, res) => {
       return res.status(400).json({ error: 'Invalid transaction amount' })
     }
 
-    if (date && !validDate(date)) {
+    if (
+      date !== undefined &&
+      date !== null &&
+      date !== '' &&
+      !validDate(date)
+    ) {
       return res.status(400).json({
         error: 'Date must use YYYY-MM-DD format'
       })
@@ -596,27 +648,44 @@ app.put('/api/transactions/:id', async (req, res) => {
       return res.status(400).json({ error: 'Invalid account ID' })
     }
 
+    if (description !== undefined && typeof description !== 'string') {
+      return res.status(400).json({ error: 'Description must be text' })
+    }
+
+    const existing = await db.query(
+      'SELECT * FROM transactions WHERE id = $1',
+      [id]
+    )
+
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: 'Transaction not found' })
+    }
+
+    const current = existing.rows[0]
+
     const result = await db.query(`
       UPDATE transactions
       SET type = $1,
           amount = $2,
-          date = COALESCE($3::date, date),
-          category_id = COALESCE($4, category_id),
-          account_id = COALESCE($5, account_id)
-      WHERE id = $6
+          date = $3::date,
+          category_id = $4,
+          account_id = $5,
+          description = $6
+      WHERE id = $7
       RETURNING *
     `, [
       type,
       Number(amount),
-      date || null,
-      category_id === undefined || category_id === '' ? null : category_id,
-      account_id === undefined || account_id === '' ? null : account_id,
+      date || current.date,
+      category_id === undefined
+        ? current.category_id
+        : category_id === '' ? null : category_id,
+      account_id === undefined
+        ? current.account_id
+        : account_id === '' ? null : account_id,
+      description === undefined ? current.description : description.trim(),
       id
     ])
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Transaction not found' })
-    }
 
     res.json(result.rows[0])
   } catch (error) {
@@ -706,7 +775,6 @@ app.get('/api/budgets/:id', async (req, res) => {
 })
 
 // Create a monthly budget
-
 app.post('/api/budgets', async (req, res) => {
   try {
     const { category_id, month, planned_amount } = req.body
@@ -822,6 +890,10 @@ app.put('/api/budgets/:id', async (req, res) => {
       })
     }
 
+    if (error.code === '23503') {
+      return res.status(400).json({ error: 'Category does not exist' })
+    }
+
     res.status(500).json({ error: 'Unable to update budget' })
   }
 })
@@ -890,6 +962,7 @@ app.get('/api/summary', async (req, res) => {
     })
   }
 })
+
 // Monthly budget vs actual money spent by the user api 
 app.get('/api/summary/budgets', async (req, res) => {
   try {
