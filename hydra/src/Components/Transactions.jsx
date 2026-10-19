@@ -9,8 +9,12 @@ import {
   Check,
   X,
   ArrowUpRight,
-  ArrowDownLeft
+  ArrowDownLeft,
+  FileText
 } from 'lucide-react'
+import * as XLSX from 'xlsx'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 const Transactions = ({
   transactions = [],
@@ -125,28 +129,79 @@ const Transactions = ({
     setEditingTx(null)
   }
 
-  // Export to CSV
-  const handleExportCSV = () => {
+  // Export transactions 
+ 
+  const buildExportRows = () => {
     const headers = ['Date', 'Type', 'Amount (R)', 'Account', 'Category', 'Description', 'Tags']
-    const rows = filteredTransactions.map(t => [
-      `"${t.date}"`,
-      `"${t.type}"`,
-      t.amount,
-      `"${t.accountName || ''}"`,
-      `"${t.categoryName || ''}"`,
-      `"${(t.description || '').replace(/"/g, '""')}"`,
-      `"${(t.tags || []).join('; ')}"`
+    const rows = (filteredTransactions || []).map(t => [
+      t.date || '',
+      t.type || '',
+      typeof t.amount === 'number' ? t.amount : Number(t.amount) || 0,
+      t.accountName || '',
+      t.categoryName || '',
+      t.description || '',
+      Array.isArray(t.tags) ? t.tags.join('; ') : ''
     ])
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n')
-    const encodedUri = encodeURI(csvContent)
-    const link = document.createElement('a')
-    link.setAttribute('href', encodedUri)
-    link.setAttribute('download', `hydra_transactions_${new Date().toISOString().slice(0, 10)}.csv`)
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    return { headers, rows }
   }
+
+  // Export to Excel (.xlsx)
+  const handleExportExcel = () => {
+    if (!filteredTransactions.length) return
+
+    const { headers, rows } = buildExportRows()
+
+    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])
+    worksheet['!cols'] = [
+      { wch: 12 }, // Date
+      { wch: 12 }, // Type
+      { wch: 14 }, // Amount
+      { wch: 20 }, // Account
+      { wch: 20 }, // Category
+      { wch: 40 }, // Description
+      { wch: 24 }  // Tags
+    ]
+
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Transactions')
+
+    XLSX.writeFile(
+      workbook,
+      `hydra_transactions_${new Date().toISOString().slice(0, 10)}.xlsx`
+    )
+  }
+
+  // Export to PDF
+  const handleExportPDF = () => {
+    if (!filteredTransactions.length) return
+
+    const { headers, rows } = buildExportRows()
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' })
+
+    doc.setFontSize(16)
+    doc.text('Hydra Transactions Ledger', 40, 40)
+    doc.setFontSize(10)
+    doc.setTextColor(120)
+    doc.text(`Exported ${new Date().toLocaleDateString()}`, 40, 58)
+
+    autoTable(doc, {
+      head: [headers],
+      body: rows.map(r => r.map(cell => String(cell))),
+      startY: 72,
+      styles: { fontSize: 8, cellPadding: 4, overflow: 'linebreak' },
+      headStyles: { fillColor: [41, 98, 255], textColor: 255, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [245, 247, 250] },
+      columnStyles: {
+        2: { halign: 'right' },  // Amount
+        5: { cellWidth: 180 }    // Description
+      },
+      margin: { left: 40, right: 40 }
+    })
+
+    doc.save(`hydra_transactions_${new Date().toISOString().slice(0, 10)}.pdf`)
+  }
+
+  // End of export block
 
   return (
     <div className="hydra-page-container">
@@ -164,11 +219,20 @@ const Transactions = ({
             <button
               type="button"
               className="hydra-btn hydra-btn-outline"
-              onClick={handleExportCSV}
+              onClick={handleExportExcel}
               disabled={filteredTransactions.length === 0}
             >
               <Download size={16} />
-              <span>Export CSV</span>
+              <span>Export Excel</span>
+            </button>
+            <button
+              type="button"
+              className="hydra-btn hydra-btn-outline"
+              onClick={handleExportPDF}
+              disabled={filteredTransactions.length === 0}
+            >
+              <FileText size={16} />
+              <span>Export PDF</span>
             </button>
             <button
               type="button"
