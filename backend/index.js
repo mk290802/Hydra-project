@@ -971,7 +971,7 @@ async function startServer() {
       console.log(`Hydra backend is running on port ${PORT}`)
     })
   } catch (error) {
-    console.error('Unable to start the Hydra backend:', error)
+    console.error('Something is wrong somewhere in your code please go check ', error)
     process.exitCode = 1
   }
 }
