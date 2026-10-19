@@ -17,7 +17,3 @@ const Welcoming  = ({ onContinue }) => {
 };
 
 export default Welcome;
-
-
-
-
