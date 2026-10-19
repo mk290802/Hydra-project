@@ -863,35 +863,37 @@ app.get('/api/summary', async (req, res) => {
     const result = await db.query(`
       SELECT
         COALESCE(SUM(
-          CASE WHEN type = 'income' THEN amount ELSE 0 END
+          CASE
+            WHEN type = 'income' THEN amount
+            ELSE 0
+          END
         ), 0) AS total_income,
-        COALESCE(SUM(
-          CASE WHEN type = 'expense' THEN amount ELSE 0 END
-        ), 0) AS total_expenses
-      FROM transactions
-    `)
 
-    const accountsResult = await db.query(`
-      SELECT COALESCE(SUM(opening_balance), 0) AS opening_balance
-      FROM accounts
+        COALESCE(SUM(
+          CASE
+            WHEN type = 'expense' THEN amount
+            ELSE 0
+          END
+        ), 0) AS total_expenses
+
+      FROM transactions
     `)
 
     const income = Number(result.rows[0].total_income)
     const expenses = Number(result.rows[0].total_expenses)
-    const openingBalance = Number(accountsResult.rows[0].opening_balance)
 
     res.json({
       total_income: income,
       total_expenses: expenses,
-      opening_balance: openingBalance,
-      balance: openingBalance + income - expenses
+      current_balance: income - expenses
     })
   } catch (error) {
     console.error(error)
-    res.status(500).json({ error: 'Unable to get dashboard summary' })
+    res.status(500).json({
+      error: 'Unable to get dashboard summary'
+    })
   }
 })
-
 // Monthly budget vs actual money spent by the user api 
 app.get('/api/summary/budgets', async (req, res) => {
   try {
