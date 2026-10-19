@@ -1,4 +1,5 @@
 
+
 const express = require('express')
 const { db, createTables } = require('./database')
 
@@ -35,6 +36,10 @@ function validDate(date) {
     Number.isFinite(parsed.getTime()) &&
     parsed.toISOString().slice(0, 10) === date
   )
+}
+
+function validAccountType(type) {
+  return ['Bank', 'Cash', 'Savings'].includes(type)
 }
 
 // Welcome route
@@ -240,7 +245,7 @@ app.get('/api/accounts', async (req, res) => {
     const result = await db.query(`
       SELECT
         a.id,
-        a.name,
+        a.type AS name,
         a.type,
         a.opening_balance,
         a.opening_balance
@@ -255,7 +260,7 @@ app.get('/api/accounts', async (req, res) => {
             ) AS balance
       FROM accounts a
       LEFT JOIN transactions t ON t.account_id = a.id
-      GROUP BY a.id, a.name, a.type, a.opening_balance
+      GROUP BY a.id, a.type, a.opening_balance
       ORDER BY a.id
     `)
 
@@ -275,10 +280,27 @@ app.get('/api/accounts/:id', async (req, res) => {
       return res.status(400).json({ error: 'Invalid account ID' })
     }
 
-    const result = await db.query(
-      'SELECT * FROM accounts WHERE id = $1',
-      [id]
-    )
+    const result = await db.query(`
+      SELECT
+        a.id,
+        a.type AS name,
+        a.type,
+        a.opening_balance,
+        a.opening_balance
+          + COALESCE(
+              SUM(
+                CASE
+                  WHEN t.type = 'income' THEN t.amount
+                  WHEN t.type = 'expense' THEN -t.amount
+                  ELSE 0
+                END
+              ), 0
+            ) AS balance
+      FROM accounts a
+      LEFT JOIN transactions t ON t.account_id = a.id
+      WHERE a.id = $1
+      GROUP BY a.id, a.type, a.opening_balance
+    `, [id])
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Account not found' })
@@ -294,31 +316,29 @@ app.get('/api/accounts/:id', async (req, res) => {
 // Create an account
 app.post('/api/accounts', async (req, res) => {
   try {
-    const { name, type, opening_balance = 0 } = req.body
+    const { type, opening_balance = 0 } = req.body
 
-    if (
-      typeof name !== 'string' || !name.trim() ||
-      typeof type !== 'string' || !type.trim()
-    ) {
+    if (!validAccountType(type)) {
       return res.status(400).json({
-        error: 'Account name and type are required'
+        error: 'Account type must be Bank, Cash, or Savings'
       })
     }
 
     if (
       opening_balance === '' ||
-      !Number.isFinite(Number(opening_balance))
+      !Number.isFinite(Number(opening_balance)) ||
+      Number(opening_balance) < 0
     ) {
       return res.status(400).json({
-        error: 'Opening balance must be a valid number'
+        error: 'Opening balance must be a non-negative number'
       })
     }
 
     const result = await db.query(`
       INSERT INTO accounts (name, type, opening_balance)
-      VALUES ($1, $2, $3)
-      RETURNING *
-    `, [name.trim(), type.trim(), Number(opening_balance)])
+      VALUES ($1, $1, $2)
+      RETURNING id, type AS name, type, opening_balance
+    `, [type, Number(opening_balance)])
 
     res.status(201).json(result.rows[0])
   } catch (error) {
@@ -331,51 +351,44 @@ app.post('/api/accounts', async (req, res) => {
 app.put('/api/accounts/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
-    const { name, type, opening_balance } = req.body
+    const { type, opening_balance } = req.body
 
     if (!validId(id)) {
       return res.status(400).json({ error: 'Invalid account ID' })
     }
 
-    if (
-      (name !== undefined &&
-       (typeof name !== 'string' || !name.trim())) ||
-      (type !== undefined &&
-       (typeof type !== 'string' || !type.trim()))
-    ) {
+    if (type !== undefined && !validAccountType(type)) {
       return res.status(400).json({
-        error: 'Account name and type cannot be empty'
+        error: 'Account type must be Bank, Cash, or Savings'
       })
     }
 
     if (
       opening_balance !== undefined &&
       (opening_balance === '' ||
-       !Number.isFinite(Number(opening_balance)))
-    ) {
-      return res.status(400).json({ error: 'Invalid opening balance' })
-    }
-
-    if (
-      name === undefined &&
-      type === undefined &&
-      opening_balance === undefined
+        !Number.isFinite(Number(opening_balance)) ||
+        Number(opening_balance) < 0)
     ) {
       return res.status(400).json({
-        error: 'Provide account details to update'
+        error: 'Opening balance must be a non-negative number'
+      })
+    }
+
+    if (type === undefined && opening_balance === undefined) {
+      return res.status(400).json({
+        error: 'Provide an account type or opening balance'
       })
     }
 
     const result = await db.query(`
       UPDATE accounts
       SET name = COALESCE($1, name),
-          type = COALESCE($2, type),
-          opening_balance = COALESCE($3, opening_balance)
-      WHERE id = $4
-      RETURNING *
+          type = COALESCE($1, type),
+          opening_balance = COALESCE($2, opening_balance)
+      WHERE id = $3
+      RETURNING id, type AS name, type, opening_balance
     `, [
-      name === undefined ? null : name.trim(),
-      type === undefined ? null : type.trim(),
+      type === undefined ? null : type,
       opening_balance === undefined ? null : Number(opening_balance),
       id
     ])
@@ -438,7 +451,7 @@ app.get('/api/transactions', async (req, res) => {
         t.category_id,
         c.name AS category_name,
         t.account_id,
-        a.name AS account_name
+        a.type AS account_name
       FROM transactions t
       LEFT JOIN categories c ON c.id = t.category_id
       LEFT JOIN accounts a ON a.id = t.account_id
