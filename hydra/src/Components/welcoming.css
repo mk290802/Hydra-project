@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.welcome {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+  background: #eaf4fb;
+  color: #12344d;
+}
+
+.welcome h1 {
+  margin: 0;
+}
+
+.welcome button {
+  font: inherit;
+  padding: 12px 32px;
+  border: 0;
+  border-radius: 8px;
+  background: #1b7fc4;
+  color: #fff;
+  cursor: pointer;
+}
+
+.welcome button:hover {
+  background: #14649c;
+}
