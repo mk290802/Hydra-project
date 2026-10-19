@@ -272,7 +272,9 @@ app.get('/api/accounts', async (req, res) => {
 })
 
 // Get one account
-app.get('/api/accounts/:id', async (req, res) => {
+
+ // Get one account
+ app.get('/api/accounts/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
 
@@ -283,7 +285,6 @@ app.get('/api/accounts/:id', async (req, res) => {
     const result = await db.query(`
       SELECT
         a.id,
-        a.type AS name,
         a.type,
         a.opening_balance,
         a.opening_balance
@@ -440,53 +441,35 @@ app.delete('/api/accounts/:id', async (req, res) => {
 
 
 // Get all transactions
-app.get('/api/transactions', async (req, res) => {
+
+ // Get all current balances
+ app.get('/api/accounts', async (req, res) => {
   try {
     const result = await db.query(`
       SELECT
-        t.id,
-        t.type,
-        t.amount,
-        t.date,
-        t.category_id,
-        c.name AS category_name,
-        t.account_id,
-        a.type AS account_name
-      FROM transactions t
-      LEFT JOIN categories c ON c.id = t.category_id
-      LEFT JOIN accounts a ON a.id = t.account_id
-      ORDER BY t.date DESC, t.id DESC
+        a.id,
+        a.type,
+        a.opening_balance,
+        a.opening_balance
+          + COALESCE(
+              SUM(
+                CASE
+                  WHEN t.type = 'income' THEN t.amount
+                  WHEN t.type = 'expense' THEN -t.amount
+                  ELSE 0
+                END
+              ), 0
+            ) AS balance
+      FROM accounts a
+      LEFT JOIN transactions t ON t.account_id = a.id
+      GROUP BY a.id, a.type, a.opening_balance
+      ORDER BY a.id
     `)
 
     res.json(result.rows)
   } catch (error) {
     console.error(error)
-    res.status(500).json({ error: 'Unable to get transactions' })
-  }
-})
-
-// Getting  one transaction
-app.get('/api/transactions/:id', async (req, res) => {
-  try {
-    const id = Number(req.params.id)
-
-    if (!validId(id)) {
-      return res.status(400).json({ error: 'Invalid transaction ID' })
-    }
-
-    const result = await db.query(
-      'SELECT * FROM transactions WHERE id = $1',
-      [id]
-    )
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Transaction not found' })
-    }
-
-    res.json(result.rows[0])
-  } catch (error) {
-    console.error(error)
-    res.status(500).json({ error: 'Unable to get transaction' })
+    res.status(500).json({ error: 'Unable to get accounts' })
   }
 })
 
