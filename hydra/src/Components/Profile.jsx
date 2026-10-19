@@ -1,12 +1,10 @@
 import { useState, useRef } from 'react'
 import Navbar from './navbar'
 import defaultProfile from '../images/profile.png'
-import logo from '../images/logo.png'
 import {
   Camera,
   RotateCcw,
   CheckCircle,
-  ShieldCheck,
   Edit3,
   Save,
   Mail,
@@ -82,7 +80,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
         {/* Page Header */}
         <div className="page-header-row">
           <div>
-            <h1 className="hydra-page-title">Personal Profile & Photo ID</h1>
+            <h1 className="hydra-page-title">Personal Profile</h1>
             <p className="hydra-page-subtitle">
               Manage your personal photo identification and budgeting profile
             </p>
@@ -104,104 +102,53 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
           </div>
         </div>
 
-        {/* Profile Card & Info Layout */}
+        {/* Profile Layout */}
         <div className="profile-grid">
-          {/* Photo ID Card (without barcode) */}
-          <div className="photo-id-card-wrapper">
-            <div className="photo-id-card">
-              {/* Card Top Header */}
-              <div className="card-top-bar">
-                <div className="card-brand">
-                  <img src={logo} alt="Hydra" className="card-logo-mini" />
-                  <div>
-                    <span className="card-uni-title">HYDRA BUDGETING</span>
-                    <span className="card-sub-title">MEMBER PHOTO ID</span>
-                  </div>
-                </div>
-                <div className="card-chip">
-                  <div className="chip-gold"></div>
-                </div>
-              </div>
+          {/* Avatar / Photo Management */}
+          <div className="profile-photo-column">
+            <div className="profile-avatar-wrapper">
+              <img
+                src={currentDisplayPhoto}
+                alt={formData.name}
+                className="profile-avatar-img"
+                onError={(e) => {
+                  e.target.onerror = null
+                  e.target.src = defaultProfile
+                }}
+              />
+            </div>
 
-              {/* Card Body */}
-              <div className="card-main-content">
-                {/* Photo frame with upload buttons */}
-                <div className="card-photo-box">
-                  <img
-                    src={currentDisplayPhoto}
-                    alt={formData.name}
-                    className="card-photo-img"
-                    onError={(e) => {
-                      e.target.onerror = null
-                      e.target.src = defaultProfile
-                    }}
-                  />
-                  <div className="photo-controls">
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handlePhotoUpload}
-                      accept="image/*"
-                      style={{ display: 'none' }}
-                    />
-                    <button
-                      type="button"
-                      className="photo-action-btn"
-                      onClick={() => fileInputRef.current?.click()}
-                      title="Upload custom photo"
-                    >
-                      <Camera size={13} /> Change Photo
-                    </button>
-                    {formData.photoUrl && (
-                      <button
-                        type="button"
-                        className="photo-action-btn reset"
-                        onClick={handleResetPhoto}
-                        title="Reset to default photo"
-                      >
-                        <RotateCcw size={13} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card Details */}
-                <div className="card-details">
-                  <div className="detail-item">
-                    <span className="detail-label">FULL NAME</span>
-                    <span className="detail-value highlight">{formData.name}</span>
-                  </div>
-
-                  <div className="detail-item">
-                    <span className="detail-label">EMAIL ADDRESS</span>
-                    <span className="detail-value" style={{ fontSize: '13px' }}>{formData.email}</span>
-                  </div>
-
-                  <div className="detail-row">
-                    <div className="detail-item">
-                      <span className="detail-label">MEMBER STATUS</span>
-                      <span className="detail-value" style={{ color: '#34d399' }}>Active</span>
-                    </div>
-                    <div className="detail-item">
-                      <span className="detail-label">JOINED</span>
-                      <span className="detail-value">2026</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card Footer (without barcode) */}
-              <div className="card-footer-bar" style={{ justifyContent: 'center' }}>
-                <div className="card-security-badge" style={{ flexDirection: 'row', gap: '8px', alignItems: 'center' }}>
-                  <ShieldCheck size={18} className="shield-icon" />
-                  <span style={{ fontSize: '11px', letterSpacing: '0.8px' }}>HYDRA VERIFIED MEMBER</span>
-                </div>
-              </div>
+            <div className="photo-controls photo-controls-centered">
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handlePhotoUpload}
+                accept="image/*"
+                style={{ display: 'none' }}
+              />
+              <button
+                type="button"
+                className="photo-action-btn"
+                onClick={() => fileInputRef.current?.click()}
+                title="Upload custom photo"
+              >
+                <Camera size={13} /> Change Photo
+              </button>
+              {formData.photoUrl && (
+                <button
+                  type="button"
+                  className="photo-action-btn reset"
+                  onClick={handleResetPhoto}
+                  title="Reset to default photo"
+                >
+                  <RotateCcw size={13} />
+                </button>
+              )}
             </div>
 
             <p className="photo-help-text">
               <Camera size={14} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
-              Click <strong>Change Photo</strong> to upload a photo ID from your device, or <strong>Reset</strong> to restore the default.
+              Upload a photo under 2MB, or reset to restore the default.
             </p>
           </div>
 
@@ -272,18 +219,6 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                     <span className="meta-label">Full Name:</span>
                     <span className="meta-val font-semibold">{formData.name}</span>
                   </div>
-                  <div className="meta-row">
-                    <span className="meta-label">Email:</span>
-                    <span className="meta-val">{formData.email}</span>
-                  </div>
-                  <div className="meta-row">
-                    <span className="meta-label">Account Status:</span>
-                    <span className="meta-val" style={{ color: '#34d399', fontWeight: 600 }}>Active Member</span>
-                  </div>
-                  <div className="meta-row">
-                    <span className="meta-label">Default Currency:</span>
-                    <span className="meta-val font-semibold">South African Rand (R)</span>
-                  </div>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '20px' }}>
@@ -293,7 +228,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                   </p>
                 </div>
 
-                {/* Delete Account Section (replaces reset sample data) */}
+                {/* Delete Account Section */}
                 <div className="delete-account-section" style={{ paddingTop: '18px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
                   <h4 style={{ color: '#f87171', margin: '0 0 6px 0', fontSize: '14px', fontWeight: 600 }}>Delete Account</h4>
                   <p style={{ fontSize: '12.5px', color: '#94a3b8', margin: '0 0 14px 0' }}>
@@ -321,4 +256,3 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
 }
 
 export default Profile
-
