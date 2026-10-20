@@ -1,7 +1,4 @@
-
-
-
-
+import "./Welcome.css";
 
 
 const Welcoming  = ({ onContinue }) => {
