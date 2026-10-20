@@ -157,7 +157,6 @@ const BudgetTable = ({
                 <th style={{ textAlign: 'right' }}>Planned Limit</th>
                 <th style={{ textAlign: 'right' }}>Actual Spent</th>
                 <th style={{ textAlign: 'right' }}>Remaining</th>
-                <th style={{ width: '220px' }}>Budget Utilization</th>
                 <th style={{ textAlign: 'center' }}>Status</th>
                 <th style={{ textAlign: 'center' }}>Actions</th>
               </tr>
@@ -165,7 +164,7 @@ const BudgetTable = ({
             <tbody>
               {budgetRows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="empty-table-cell">
+                  <td colSpan={6} className="empty-table-cell">
                     No category budgets defined yet. Click "Set Category Budget" to create your first limit.
                   </td>
                 </tr>
@@ -188,17 +187,6 @@ const BudgetTable = ({
                         className={`mono font-semibold ${item.isOver ? 'negative' : 'positive'}`}
                       >
                         R{item.remaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                      </td>
-                      <td>
-                        <div className="progress-bar-wrapper">
-                          <div className="progress-track">
-                            <div
-                              className={`progress-fill ${item.isOver ? 'over' : item.percent > 80 ? 'warning' : 'ok'}`}
-                              style={{ width: `${Math.min(item.percent, 100)}%` }}
-                            />
-                          </div>
-                          <span className="progress-percent-label">{item.percent}%</span>
-                        </div>
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         {item.isOver ? (
@@ -257,17 +245,6 @@ const BudgetTable = ({
                 >
                   R{totalRemaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
                 </td>
-                <td>
-                  <div className="progress-bar-wrapper">
-                    <div className="progress-track">
-                      <div
-                        className={`progress-fill ${totalRemaining < 0 ? 'over' : overallPercent > 80 ? 'warning' : 'ok'}`}
-                        style={{ width: `${Math.min(overallPercent, 100)}%` }}
-                      />
-                    </div>
-                    <span className="progress-percent-label">{overallPercent}%</span>
-                  </div>
-                </td>
                 <td colSpan={2}></td>
               </tr>
             </tfoot>
@@ -292,13 +269,17 @@ const BudgetTable = ({
                     value={formData.categoryId}
                     onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                   >
-                    {categories
-                      .filter(c => c.type === 'expenditure')
-                      .map(c => (
-                        <option key={c.id} value={c.id}>
-                          {c.symbol} {c.name}
-                        </option>
-                      ))}
+                    {categories.filter(c => c.type === 'expenditure').length === 0 ? (
+                      <option value="">No expenditure categories found</option>
+                    ) : (
+                      categories
+                        .filter(c => c.type === 'expenditure')
+                        .map(c => (
+                          <option key={c.id} value={c.id}>
+                            {c.symbol} {c.name}
+                          </option>
+                        ))
+                    )}
                   </select>
                 </div>
 

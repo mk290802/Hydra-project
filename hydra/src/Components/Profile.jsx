@@ -13,11 +13,11 @@ import {
 } from 'lucide-react'
 
 const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
-  // My state to hold personal profile details
+  // State to hold personal profile details
   const [formData, setFormData] = useState({
-    name: profile?.name || 'Richard Barnett',
-    email: profile?.email || '123@sun.ac.za',
-    bio: profile?.bio || 'Tracking my monthly budget and personal savings with Hydra.',
+    name: profile?.name || '',
+    email: profile?.email || '',
+    bio: profile?.bio || '',
     photoUrl: profile?.photoUrl || '',
   })
 
@@ -217,14 +217,18 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                 <div className="meta-list">
                   <div className="meta-row">
                     <span className="meta-label">Full Name:</span>
-                    <span className="meta-val font-semibold">{formData.name}</span>
+                    <span className="meta-val font-semibold">{formData.name || 'Not set yet'}</span>
+                  </div>
+                  <div className="meta-row">
+                    <span className="meta-label">Email:</span>
+                    <span className="meta-val">{formData.email || 'Not set yet'}</span>
                   </div>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '20px' }}>
                   <label className="meta-label" style={{ display: 'block', marginBottom: '6px' }}>Personal Budget Notes:</label>
                   <p style={{ color: '#cbd5e1', fontSize: '13.5px', lineHeight: '1.5', margin: 0 }}>
-                    {formData.bio}
+                    {formData.bio || 'No notes added yet. Click Edit Profile to customize.'}
                   </p>
                 </div>
 

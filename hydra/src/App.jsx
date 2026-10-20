@@ -2,19 +2,21 @@ import { useState, useEffect } from 'react'
 import Home from './Components/home'
 import Accounts from './Components/Accounts'
 import BudgetTable from './Components/Table'
-import Transactions from '/workspaces/Hydra/hydra/src/Components/Transactions.jsx'
+import TransactionsCategories from './Components/TransactionsCategories'
 import Bargraph from './Components/Bargraph'
-import AddCategory from './Components/category'
 import SavingsGoals from './Components/SavingsGoals'
 import Profile from './Components/Profile'
+import Welcoming from './Components/welcoming'
 import { StorageService } from './services/storage'
 
-
 const App = () => {
-  // Navigation state - defaults to my Dashboard
+  // Onboarding state: gates the app until the user clicks through the welcome splash
+  const [hasOnboarded, setHasOnboarded] = useState(() => StorageService.getOnboarded())
+
+  // Navigation state - defaults to Dashboard
   const [nav, pageNav] = useState('home')
 
-  // Load my initial data from localStorage (or seed defaults if first time)
+  // Load initial data from localStorage (or seed defaults if first time)
   const [profile, setProfile] = useState(() => StorageService.getProfile())
   const [accounts, setAccounts] = useState(() => StorageService.getAccounts())
   const [categories, setCategories] = useState(() => StorageService.getCategories())
@@ -47,6 +49,13 @@ const App = () => {
     StorageService.saveGoals(goals)
   }, [goals])
 
+  // --- Onboarding Handler ---
+  const handleContinueFromWelcome = () => {
+    StorageService.setOnboarded(true)
+    setHasOnboarded(true)
+    pageNav('home')
+  }
+
   // --- Profile Handler ---
   const handleUpdateProfile = (updated) => {
     setProfile(updated)
@@ -65,7 +74,7 @@ const App = () => {
     setAccounts(prev => prev.filter(a => a.id !== accId))
   }
 
-  // Record that I transferred funds between accounts in real life
+  // Record transfer between accounts
   const handleTransferFunds = ({ fromAccountId, toAccountId, amount, description, date }) => {
     const numAmount = Number(amount)
     const fromAcc = accounts.find(a => a.id === fromAccountId)
@@ -80,7 +89,7 @@ const App = () => {
       return a
     }))
 
-    // Add a transfer record to my transactions ledger
+    // Add transfer record to transactions ledger
     const newTx = {
       id: `tx-${Date.now()}`,
       date: date || new Date().toISOString().split('T')[0],
@@ -101,7 +110,7 @@ const App = () => {
   const handleAddTransaction = (newTx) => {
     setTransactions(prev => [newTx, ...prev])
 
-    // Update the linked account's balance based on whether it is income or expenditure
+    // Update the linked account's balance
     setAccounts(prev => prev.map(a => {
       if (a.id === newTx.accountId) {
         const change = newTx.type === 'income' ? Number(newTx.amount) : -Number(newTx.amount)
@@ -122,7 +131,7 @@ const App = () => {
   // --- Categories Handlers ---
   const handleAddCategory = (newCat) => {
     setCategories(prev => [...prev, newCat])
-    // If I gave it a budget, automatically create a budget entry too
+    // If it has a default budget, automatically create a budget entry too
     if (newCat.defaultBudget > 0 && newCat.type === 'expenditure') {
       const newBudget = {
         id: `bud-${Date.now()}`,
@@ -170,7 +179,7 @@ const App = () => {
     setGoals(prev => prev.filter(g => g.id !== goalId))
   }
 
-  // Record that I saved an additional amount towards a goal
+  // Record additional amount contributed towards a goal
   const handleContributeGoal = (goalId, amount) => {
     const numAmount = Number(amount)
     if (numAmount <= 0) return
@@ -192,7 +201,13 @@ const App = () => {
     setTransactions(cleared.transactions)
     setBudgets(cleared.budgets)
     setGoals(cleared.goals)
+    setHasOnboarded(false)
     pageNav('home')
+  }
+
+  // Gating check: on a fresh session or after account deletion, render ONLY the welcoming splash
+  if (!hasOnboarded) {
+    return <Welcoming onContinue={handleContinueFromWelcome} />
   }
 
   return (
@@ -234,8 +249,9 @@ const App = () => {
         />
       )}
 
-      {nav === 'transactions' && (
-        <Transactions
+      {(nav === 'transactions' || nav === 'categories' || nav === 'addCategory') && (
+        <TransactionsCategories
+          initialTab={nav === 'categories' || nav === 'addCategory' ? 'categories' : 'transactions'}
           transactions={transactions}
           accounts={accounts}
           categories={categories}
@@ -243,6 +259,9 @@ const App = () => {
           onAddTransaction={handleAddTransaction}
           onUpdateTransaction={handleUpdateTransaction}
           onDeleteTransaction={handleDeleteTransaction}
+          onAddCategory={handleAddCategory}
+          onUpdateCategory={handleUpdateCategory}
+          onDeleteCategory={handleDeleteCategory}
           pageNav={pageNav}
         />
       )}
@@ -251,18 +270,6 @@ const App = () => {
         <Bargraph
           transactions={transactions}
           profile={profile}
-          pageNav={pageNav}
-        />
-      )}
-
-      {(nav === 'categories' || nav === 'addCategory') && (
-        <AddCategory
-          categories={categories}
-          transactions={transactions}
-          profile={profile}
-          onAddCategory={handleAddCategory}
-          onUpdateCategory={handleUpdateCategory}
-          onDeleteCategory={handleDeleteCategory}
           pageNav={pageNav}
         />
       )}

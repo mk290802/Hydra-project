@@ -6,7 +6,6 @@ import {
   PieChart,
   BarChart3,
   ReceiptText,
-  Tags,
   Target,
   UserCheck
 } from 'lucide-react'
@@ -14,16 +13,15 @@ import {
 const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
   // Use uploaded photo if set, otherwise fall back to default profile picture
   const userPhoto = profile?.photoUrl || defaultProfile
-  const userName = profile?.name || 'Aiden Klein'
+  const userName = profile?.name || 'User'
 
-  // Main navigation items for the budgeting app
+  // Main navigation items for the budgeting app 
   const navItems = [
     { key: 'home', label: 'Dashboard', icon: LayoutDashboard },
     { key: 'accounts', label: 'Accounts', icon: Wallet },
     { key: 'budgets', label: 'Budgets', icon: PieChart },
     { key: 'transactions', label: 'Transactions', icon: ReceiptText },
     { key: 'reports', label: 'Analytics', icon: BarChart3 },
-    { key: 'categories', label: 'Categories', icon: Tags },
     { key: 'goals', label: 'Goals', icon: Target },
   ]
 
@@ -46,6 +44,7 @@ const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive = currentNav === item.key || 
+              (item.key === 'transactions' && (currentNav === 'categories' || currentNav === 'addCategory')) ||
               (item.key === 'budgets' && currentNav === 'explore') || 
               (item.key === 'reports' && currentNav === 'category')
 

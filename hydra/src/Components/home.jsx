@@ -31,31 +31,26 @@ const Home = ({
   profile,
   pageNav
 }) => {
-  // 1. Calculate total positive balances (liquid assets)
-  const totalAssets = accounts
-    .filter(a => a.balance > 0)
-    .reduce((sum, a) => sum + Number(a.balance), 0)
-
-  // 2. Calculate debts (negative balances like credit cards)
-  const totalLiabilities = accounts
-    .filter(a => a.balance < 0)
-    .reduce((sum, a) => sum + Math.abs(Number(a.balance)), 0)
-
-  // 3. Overall net financial standing (Assets minus debts)
-  const netWorth = totalAssets - totalLiabilities
-
-  // 4. Sum up all money that came in (income)
+  // 1. Sum up all money that came in (income)
   const totalIncome = transactions
     .filter(t => t.type === 'income')
     .reduce((sum, t) => sum + Number(t.amount), 0)
 
-  // 5. Sum up all money that went out (expenses)
+  // 2. Sum up all money that went out (expenses)
   const totalSpent = transactions
     .filter(t => t.type === 'expenditure')
     .reduce((sum, t) => sum + Number(t.amount), 0)
 
-  // 6. Net money left over after spending
-  const netSavings = totalIncome - totalSpent
+  // 3. Current balance: total positive account balances, or net income minus expenses cashflow
+  const totalAccountBalance = accounts.reduce((sum, a) => sum + Number(a.balance), 0)
+  const currentBalance = totalAccountBalance !== 0 ? totalAccountBalance : (totalIncome - totalSpent)
+
+  // 4. Current savings: total accumulated across savings goals and savings accounts
+  const totalGoalsSavings = goals.reduce((sum, g) => sum + Number(g.currentAmount), 0)
+  const savingsAccountsBalance = accounts
+    .filter(a => a.type === 'Savings')
+    .reduce((sum, a) => sum + Number(a.balance), 0)
+  const currentSavings = totalGoalsSavings + savingsAccountsBalance
 
   // Get the 5 most recent transactions to show in the quick widget
   const recentTransactions = transactions.slice(0, 5)
@@ -86,7 +81,6 @@ const Home = ({
               onClick={() => pageNav('profile')}
               role="button"
               tabIndex={0}
-             
             >
               <img
                 src={currentDisplayPhoto}
@@ -101,7 +95,7 @@ const Home = ({
             </div>
             <div>
               <span className="banner-greeting">WELCOME BACK,</span>
-              <h2 className="banner-username">{profile?.name || 'Aiden Klein'}</h2>
+              <h2 className="banner-username">{profile?.name || 'User'}</h2>
               <span className="banner-course-info">
                 Personal Budget & Finance Tracker
               </span>
@@ -131,35 +125,19 @@ const Home = ({
         {/* Financial Summary Cards */}
         <div className="stats-row">
           <div className="stat-card">
-            <span className="stat-label">Net Position</span>
-            <span className={`stat-value ${netWorth >= 0 ? 'positive' : 'negative'}`}>
-              R{netWorth.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            <span className="stat-label">Current balance</span>
+            <span className={`stat-value ${currentBalance >= 0 ? 'positive' : 'negative'}`}>
+              R{currentBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="stat-note">Total funds minus liabilities</span>
+            <span className="stat-note">Available liquid funds & net balance</span>
           </div>
 
           <div className="stat-card">
-            <span className="stat-label">Total Monthly Inflow</span>
+            <span className="stat-label">Current savings</span>
             <span className="stat-value positive">
-              +R{totalIncome.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+              R{currentSavings.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="stat-note">Salary, freelance & regular income</span>
-          </div>
-
-          <div className="stat-card">
-            <span className="stat-label">Total Monthly Spending</span>
-            <span className="stat-value negative">
-              -R{totalSpent.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-            </span>
-            <span className="stat-note">Tracked expenses this month</span>
-          </div>
-
-          <div className="stat-card">
-            <span className="stat-label">Net Monthly Balance</span>
-            <span className={`stat-value ${netSavings >= 0 ? 'positive' : 'negative'}`}>
-              R{netSavings.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-            </span>
-            <span className="stat-note">Current monthly cash surplus</span>
+            <span className="stat-note">Accumulated across savings goals & accounts</span>
           </div>
         </div>
 
@@ -184,32 +162,38 @@ const Home = ({
               </div>
 
               <div className="accounts-summary-list">
-                {accounts.map(acc => {
-                  const Icon = accountTypeIcons[acc.type] || Wallet
-                  const isNeg = acc.balance < 0
-                  return (
-                    <div
-                      key={acc.id}
-                      className="acc-row"
-                      onClick={() => pageNav('accounts')}
-                      role="button"
-                      tabIndex={0}
-                    >
-                      <div className="acc-row-left">
-                        <div className="acc-mini-icon" style={{ background: `${acc.color || '#3b82f6'}20`, color: acc.color || '#3b82f6' }}>
-                          <Icon size={16} />
+                {accounts.length === 0 ? (
+                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
+                    No accounts registered yet. Click Manage to add an account.
+                  </div>
+                ) : (
+                  accounts.map(acc => {
+                    const Icon = accountTypeIcons[acc.type] || Wallet
+                    const isNeg = acc.balance < 0
+                    return (
+                      <div
+                        key={acc.id}
+                        className="acc-row"
+                        onClick={() => pageNav('accounts')}
+                        role="button"
+                        tabIndex={0}
+                      >
+                        <div className="acc-row-left">
+                          <div className="acc-mini-icon" style={{ background: `${acc.color || '#3b82f6'}20`, color: acc.color || '#3b82f6' }}>
+                            <Icon size={16} />
+                          </div>
+                          <div>
+                            <span className="acc-row-name">{acc.name}</span>
+                            <span className="acc-row-type">{acc.type} • {acc.institution}</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="acc-row-name">{acc.name}</span>
-                          <span className="acc-row-type">{acc.type} • {acc.institution}</span>
-                        </div>
+                        <span className={`acc-row-balance ${isNeg ? 'negative' : 'positive'}`}>
+                          R{Number(acc.balance).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                        </span>
                       </div>
-                      <span className={`acc-row-balance ${isNeg ? 'negative' : 'positive'}`}>
-                        R{Number(acc.balance).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  )
-                })}
+                    )
+                  })
+                )}
               </div>
             </div>
 
@@ -230,25 +214,31 @@ const Home = ({
               </div>
 
               <div className="budget-summary-list">
-                {budgetProgress.map(b => (
-                  <div key={b.id} className="budget-row-item">
-                    <div className="budget-row-header">
-                      <span className="budget-row-cat">{b.categoryName}</span>
-                      <span className="budget-row-amounts">
-                        R{b.spent.toLocaleString('en-ZA')} / R{b.limit.toLocaleString('en-ZA')}
-                      </span>
-                    </div>
-                    <div className="progress-bar-wrapper">
-                      <div className="progress-track">
-                        <div
-                          className={`progress-fill ${b.isOver ? 'over' : b.percent > 80 ? 'warning' : 'ok'}`}
-                          style={{ width: `${Math.min(b.percent, 100)}%` }}
-                        />
-                      </div>
-                      <span className="progress-percent-label">{b.percent}%</span>
-                    </div>
+                {budgetProgress.length === 0 ? (
+                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
+                    No budget limits configured yet. Click Full Table to create a budget.
                   </div>
-                ))}
+                ) : (
+                  budgetProgress.map(b => (
+                    <div key={b.id} className="budget-row-item">
+                      <div className="budget-row-header">
+                        <span className="budget-row-cat">{b.categoryName}</span>
+                        <span className="budget-row-amounts">
+                          R{b.spent.toLocaleString('en-ZA')} / R{b.limit.toLocaleString('en-ZA')}
+                        </span>
+                      </div>
+                      <div className="progress-bar-wrapper">
+                        <div className="progress-track">
+                          <div
+                            className={`progress-fill ${b.isOver ? 'over' : b.percent > 80 ? 'warning' : 'ok'}`}
+                            style={{ width: `${Math.min(b.percent, 100)}%` }}
+                          />
+                        </div>
+                        <span className="progress-percent-label">{b.percent}%</span>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -272,28 +262,34 @@ const Home = ({
               </div>
 
               <div className="recent-tx-list">
-                {recentTransactions.map(tx => {
-                  const isInc = tx.type === 'income'
-                  const isTrf = tx.type === 'transfer'
+                {recentTransactions.length === 0 ? (
+                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
+                    No transactions recorded yet. Click Log Transaction to add one.
+                  </div>
+                ) : (
+                  recentTransactions.map(tx => {
+                    const isInc = tx.type === 'income'
+                    const isTrf = tx.type === 'transfer'
 
-                  return (
-                    <div key={tx.id} className="recent-tx-item">
-                      <div className="recent-tx-left">
-                        <div className={`tx-icon-bubble ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
-                          {isInc ? <ArrowUpRight size={14} /> : isTrf ? <ArrowRightLeft size={14} /> : <ArrowDownLeft size={14} />}
+                    return (
+                      <div key={tx.id} className="recent-tx-item">
+                        <div className="recent-tx-left">
+                          <div className={`tx-icon-bubble ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
+                            {isInc ? <ArrowUpRight size={14} /> : isTrf ? <ArrowRightLeft size={14} /> : <ArrowDownLeft size={14} />}
+                          </div>
+                          <div>
+                            <span className="recent-tx-desc">{tx.description}</span>
+                            <span className="recent-tx-meta">{tx.categoryName} • {tx.date}</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="recent-tx-desc">{tx.description}</span>
-                          <span className="recent-tx-meta">{tx.categoryName} • {tx.date}</span>
-                        </div>
+                        <span className={`recent-tx-amount ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
+                          {isInc ? '+R' : isTrf ? '⇄ R' : '-R'}
+                          {Number(tx.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                        </span>
                       </div>
-                      <span className={`recent-tx-amount ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
-                        {isInc ? '+R' : isTrf ? '⇄ R' : '-R'}
-                        {Number(tx.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  )
-                })}
+                    )
+                  })
+                )}
               </div>
             </div>
 
@@ -314,28 +310,34 @@ const Home = ({
               </div>
 
               <div className="dash-goals-list">
-                {goals.slice(0, 3).map(g => {
-                  const percent = Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100))
-                  return (
-                    <div key={g.id} className="goal-mini-item">
-                      <div className="goal-mini-header">
-                        <span className="goal-mini-name">{g.name}</span>
-                        <span className="goal-mini-num">
-                          R{Number(g.currentAmount).toLocaleString('en-ZA')} / R{Number(g.targetAmount).toLocaleString('en-ZA')}
-                        </span>
-                      </div>
-                      <div className="progress-bar-wrapper">
-                        <div className="progress-track">
-                          <div
-                            className="progress-fill primary"
-                            style={{ width: `${percent}%`, background: g.color || '#3b82f6' }}
-                          />
+                {goals.length === 0 ? (
+                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
+                    No savings targets created yet. Click Goals to start saving.
+                  </div>
+                ) : (
+                  goals.slice(0, 3).map(g => {
+                    const percent = Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100))
+                    return (
+                      <div key={g.id} className="goal-mini-item">
+                        <div className="goal-mini-header">
+                          <span className="goal-mini-name">{g.name}</span>
+                          <span className="goal-mini-num">
+                            R{Number(g.currentAmount).toLocaleString('en-ZA')} / R{Number(g.targetAmount).toLocaleString('en-ZA')}
+                          </span>
                         </div>
-                        <span className="progress-percent-label">{percent}%</span>
+                        <div className="progress-bar-wrapper">
+                          <div className="progress-track">
+                            <div
+                              className="progress-fill primary"
+                              style={{ width: `${percent}%`, background: g.color || '#3b82f6' }}
+                            />
+                          </div>
+                          <span className="progress-percent-label">{percent}%</span>
+                        </div>
                       </div>
-                    </div>
-                  )
-                })}
+                    )
+                  })
+                )}
               </div>
             </div>
           </div>

@@ -127,10 +127,14 @@ const SavingsGoals = ({
           <div className="stat-card">
             <span className="stat-label">Total Amount Put Aside</span>
             <span className="stat-value positive">R{totalSaved.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            <span className="stat-note"></span>
+            <span className="stat-note">Current accumulated savings</span>
           </div>
 
-        
+          <div className="stat-card">
+            <span className="stat-label">Overall Progress</span>
+            <span className="stat-value positive">{overallProgress}%</span>
+            <span className="stat-note">Of total targeted savings</span>
+          </div>
         </div>
 
         {/* Display all my savings goals in a card grid */}
