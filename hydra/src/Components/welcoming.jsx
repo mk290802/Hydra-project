@@ -1,9 +1,3 @@
-
-
-
-
-
-
 const Welcoming  = ({ onContinue }) => {
   return (
     <div className="Welcome">
