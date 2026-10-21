@@ -32,10 +32,6 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
       .sort((a, b) => b.amount - a.amount)
   }, [transactions])
 
-  const totalExpense = transactions
-    .filter(t => t.type === 'expenditure')
-    .reduce((sum, t) => sum + Number(t.amount), 0)
-
   return (
     <div className="hydra-page-container">
       <Navbar pageNav={pageNav} currentNav="reports" profile={profile} />
@@ -103,26 +99,6 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
           </div>
         </div>
 
-        {/* Detailed Breakdown List */}
-        <div className="category-rank-grid">
-          {categorySpendingData.map((cat, idx) => {
-            const percentOfTotal = totalExpense > 0 ? Math.round((cat.amount / totalExpense) * 100) : 0
-            return (
-              <div key={idx} className="category-rank-card">
-                <div className="rank-left">
-                  <div className="rank-color-indicator" style={{ background: cat.color }}></div>
-                  <div>
-                    <h4 className="rank-title">{cat.category}</h4>
-                    <span className="rank-percent">{percentOfTotal}% of total spend</span>
-                  </div>
-                </div>
-                <div className="rank-amount">
-                  R{cat.amount.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                </div>
-              </div>
-            )
-          })}
-        </div>
       </div>
     </div>
   )
