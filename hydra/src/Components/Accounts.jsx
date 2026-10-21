@@ -9,18 +9,20 @@ import {
   Edit2,
   Trash2,
   Check,
-  X,
-  TrendingUp
+  X
 } from 'lucide-react'
 
 const DEFAULT_ACCOUNT_COLOR = '#3b82f6'
 
-// Match icon to bank account or physical cash
+const getAccountGroup = (type) => {
+  if (type === 'Cash' || type === 'Savings') return type
+  return 'Bank'
+}
+
 const accountTypeIcons = {
-  Current: Building,
+  Bank: Building,
   Savings: PiggyBank,
   Cash: Banknote,
-  Investment: TrendingUp,
 }
 
 const Accounts = ({
@@ -39,24 +41,21 @@ const Accounts = ({
   // Form state for adding a new bank account or cash entry
   const [formData, setFormData] = useState({
     name: '',
-    type: 'Current',
+    type: '',
     balance: '',
   })
 
-  // Calculate total balance across all accounts
-  const totalBalance = accounts.reduce((sum, a) => sum + Number(a.balance), 0)
-
-  // Calculate bank accounts total
-  const totalBankFunds = accounts
-    .filter(a => a.type === 'Current' || a.type === 'Savings' || a.type === 'Investment')
-    .reduce((sum, a) => sum + Number(a.balance), 0)
-
-  
+  const totalsByType = accounts.reduce((totals, account) => {
+    const group = getAccountGroup(account.type)
+    totals[group] += Number(account.balance)
+    return totals
+  }, { Bank: 0, Cash: 0, Savings: 0 })
+  const totalBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0)
 
   // Handle adding a new bank account or cash fund
   const handleCreateAccount = (e) => {
     e.preventDefault()
-    if (!formData.name.trim() || formData.balance === '') return
+    if (!formData.name.trim() || !formData.type || formData.balance === '') return
 
     const newAcc = {
       id: `acc-${Date.now()}`,
@@ -70,7 +69,7 @@ const Accounts = ({
     setShowAddModal(false)
     setFormData({
       name: '',
-      type: 'Current',
+      type: '',
       balance: '',
     })
   }
@@ -95,7 +94,7 @@ const Accounts = ({
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
           <div>
-            <h1 className="hydra-page-title">Bank Accounts & Cash</h1>
+            <h1 className="hydra-page-title">Accounts</h1>
            
           </div>
           <div className="header-actions">
@@ -110,31 +109,42 @@ const Accounts = ({
           </div>
         </div>
 
-        {/* Financial Summary Cards for Bank and Cash Balances */}
+        {/* Financial Summary Cards */}
         <div className="stats-row">
           <div className="stat-card">
-            <span className="stat-label">Total </span>
+            <span className="stat-label">Total Across All Accounts</span>
             <span className="stat-value positive">
               R{totalBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            
           </div>
 
           <div className="stat-card">
-            <span className="stat-label">Total in Bank Accounts</span>
+            <span className="stat-label">Total Bank Accounts</span>
             <span className="stat-value highlight">
-              R{totalBankFunds.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              R{totalsByType.Bank.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-           
           </div>
 
-         
+          <div className="stat-card">
+            <span className="stat-label">Total Cash</span>
+            <span className="stat-value highlight">
+              R{totalsByType.Cash.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-label">Total Savings</span>
+            <span className="stat-value highlight">
+              R{totalsByType.Savings.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          </div>
         </div>
 
         {/* List of Bank Accounts and Cash */}
         <div className="accounts-grid">
           {accounts.map((acc) => {
-            const Icon = accountTypeIcons[acc.type] || Wallet
+            const accountGroup = getAccountGroup(acc.type)
+            const Icon = accountTypeIcons[accountGroup] || Wallet
             const accTransactions = transactions.filter(t => t.accountId === acc.id)
 
             return (
@@ -182,7 +192,7 @@ const Accounts = ({
                 </div>
 
                 <div className="acc-footer-info">
-                  <span className="badge-tag">{acc.type}</span>
+                  <span className="badge-tag">{accountGroup}</span>
                   <span className="tx-count">{accTransactions.length} tracked transactions</span>
                 </div>
               </div>
@@ -215,15 +225,16 @@ const Accounts = ({
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Account Type</label>
+                    <label>Account Type *</label>
                     <select
+                      required
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                     >
-                      <option value="Current">Current / Cheque Account</option>
-                      <option value="Savings">Savings Account</option>
-                      <option value="Cash">Physical Cash</option>
-                      <option value="Investment">Fixed Deposit / Investment</option>
+                      <option value="" disabled>Select Bank, Cash, or Savings</option>
+                      <option value="Bank">Bank</option>
+                      <option value="Cash">Cash</option>
+                      <option value="Savings">Savings</option>
                     </select>
                   </div>
 

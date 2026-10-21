@@ -17,6 +17,7 @@ import {
 
 // Match icon to account type
 const accountTypeIcons = {
+  Bank: Building,
   Current: Building,
   Savings: PiggyBank,
   'Credit Card': CreditCard,
