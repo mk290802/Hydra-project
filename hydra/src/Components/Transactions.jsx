@@ -41,6 +41,17 @@ const Transactions = ({
   const [accountFilter, setAccountFilter] = useState('ALL')
   const [categoryFilter, setCategoryFilter] = useState('ALL')
 
+  const accountGroups = ['Bank', 'Cash', 'Savings']
+    .map(type => {
+      const groupAccounts = accounts.filter(account => getAccountTypeLabel(account.type) === type)
+      return {
+        id: groupAccounts[0]?.id,
+        type,
+        balance: groupAccounts.reduce((total, account) => total + Number(account.balance), 0),
+      }
+    })
+    .filter(group => group.id)
+
   // New Transaction Form State
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
@@ -59,7 +70,12 @@ const Transactions = ({
       tx.accountName?.toLowerCase().includes(searchTerm.toLowerCase())
 
     const matchesType = typeFilter === 'ALL' || tx.type === typeFilter
-    const matchesAccount = accountFilter === 'ALL' || tx.accountId === accountFilter
+    const txAccount = accounts.find(account => account.id === tx.accountId)
+    const matchesAccount = accountFilter === 'ALL' || (
+      txAccount
+        ? getAccountTypeLabel(txAccount.type) === accountFilter
+        : tx.accountName === accountFilter
+    )
     const matchesCategory = categoryFilter === 'ALL' || tx.categoryId === categoryFilter
 
     return matchesSearch && matchesType && matchesAccount && matchesCategory
@@ -264,8 +280,8 @@ const Transactions = ({
             <label>Account:</label>
             <select value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
               <option value="ALL">All Accounts</option>
-              {accounts.map(a => (
-                <option key={a.id} value={a.id}>{a.name}</option>
+              {accountGroups.map(group => (
+                <option key={group.type} value={group.type}>{group.type}</option>
               ))}
             </select>
           </div>
@@ -347,7 +363,17 @@ const Transactions = ({
                           type="button"
                           className="icon-btn"
                           title="Edit Transaction"
-                          onClick={() => setEditingTx({ ...tx })}
+                          onClick={() => {
+                            const transactionAccount = accounts.find(account => account.id === tx.accountId)
+                            const accountGroup = accountGroups.find(
+                              group => group.type === getAccountTypeLabel(transactionAccount?.type)
+                            )
+                            setEditingTx({
+                              ...tx,
+                              accountId: accountGroup?.id || tx.accountId,
+                              accountName: accountGroup?.type || tx.accountName,
+                            })
+                          }}
                         >
                           <Edit2 size={14} />
                         </button>
@@ -447,9 +473,9 @@ const Transactions = ({
                     {accounts.length === 0 ? (
                       <option value="">No accounts available (add in Accounts)</option>
                     ) : (
-                      accounts.map(a => (
-                        <option key={a.id} value={a.id}>
-                          {getAccountTypeLabel(a.type)} (R{Number(a.balance).toFixed(2)})
+                      accountGroups.map(group => (
+                        <option key={group.type} value={group.id}>
+                          {group.type} (R{group.balance.toFixed(2)})
                         </option>
                       ))
                     )}
@@ -550,8 +576,8 @@ const Transactions = ({
                     value={editingTx.accountId}
                     onChange={(e) => setEditingTx({ ...editingTx, accountId: e.target.value })}
                   >
-                    {accounts.map(a => (
-                      <option key={a.id} value={a.id}>{a.name}</option>
+                    {accountGroups.map(group => (
+                      <option key={group.type} value={group.id}>{group.type}</option>
                     ))}
                   </select>
                 </div>
