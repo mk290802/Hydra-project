@@ -7,8 +7,7 @@ import {
   BarChart3,
   ReceiptText,
   Tags,
-  Target,
-  UserCheck
+  Target
 } from 'lucide-react'
 
 const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
@@ -86,10 +85,6 @@ const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
             </div>
             <div className="user-info-text">
               <span className="user-name">{userName}</span>
-              <span className="user-badge">
-                <UserCheck size={11} style={{ marginRight: '3px' }} />
-                Verified
-              </span>
             </div>
           </button>
         </div>
