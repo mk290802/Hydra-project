@@ -58,6 +58,8 @@ const BudgetTable = ({
   })
 
   const totalPlanned = budgetRows.reduce((sum, r) => sum + r.planned, 0)
+  const totalSpent = budgetRows.reduce((sum, r) => sum + r.actualSpent, 0)
+  const totalRemaining = totalPlanned - totalSpent
 
   // Handle Add Budget
   const handleAdd = (e) => {
@@ -123,6 +125,13 @@ const BudgetTable = ({
           <div className="stat-card">
             <span className="stat-label">Total Monthly Budget</span>
             <span className="stat-value">R{totalPlanned.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-label">Remaining to Spend</span>
+            <span className={`stat-value ${totalRemaining >= 0 ? 'positive' : 'negative'}`}>
+              R{totalRemaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+            </span>
           </div>
         </div>
 
