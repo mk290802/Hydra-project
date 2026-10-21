@@ -7,7 +7,6 @@ import {
   CheckCircle,
   Edit3,
   Save,
-  Mail,
   User,
   Trash2
 } from 'lucide-react'
@@ -16,8 +15,6 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
   // State to hold personal profile details
   const [formData, setFormData] = useState({
     name: profile?.name || '',
-    email: profile?.email || '',
-    bio: profile?.bio || '',
     photoUrl: profile?.photoUrl || '',
   })
 
@@ -173,27 +170,6 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                   </div>
                 </div>
 
-                <div className="form-group">
-                  <label>Email Address</label>
-                  <div className="input-with-icon">
-                    <Mail size={16} />
-                    <input
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>About / Personal Budget Notes</label>
-                  <textarea
-                    rows={3}
-                    value={formData.bio}
-                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  />
-                </div>
-
                 <div className="form-actions-row">
                   <button type="submit" className="hydra-btn hydra-btn-primary">
                     <Save size={16} /> Save Changes
@@ -218,17 +194,6 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                     <span className="meta-label">Full Name:</span>
                     <span className="meta-val font-semibold">{formData.name || 'Not set yet'}</span>
                   </div>
-                  <div className="meta-row">
-                    <span className="meta-label">Email:</span>
-                    <span className="meta-val">{formData.email || 'Not set yet'}</span>
-                  </div>
-                </div>
-
-                <div className="form-group" style={{ marginBottom: '20px' }}>
-                  <label className="meta-label" style={{ display: 'block', marginBottom: '6px' }}>Personal Budget Notes:</label>
-                  <p style={{ color: '#cbd5e1', fontSize: '13.5px', lineHeight: '1.5', margin: 0 }}>
-                    {formData.bio || 'No notes added yet. Click Edit Profile to customize.'}
-                  </p>
                 </div>
 
                 {/* Delete Account Section */}

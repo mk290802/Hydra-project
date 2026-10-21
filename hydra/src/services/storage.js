@@ -40,9 +40,7 @@ try {
 // Clean default profile info
 export const initialProfile = {
   name: '',
-  email: '',
   photoUrl: '',
-  bio: '',
   joinedDate: new Date().toISOString().slice(0, 10),
   currency: 'ZAR (R)',
 }
@@ -89,10 +87,24 @@ export const StorageService = {
     return value
   },
 
-  getProfile: () => getStored(STORAGE_KEYS.PROFILE, initialProfile),
+  getProfile: () => {
+    const profile = getStored(STORAGE_KEYS.PROFILE, initialProfile)
+    return {
+      name: profile?.name || '',
+      photoUrl: profile?.photoUrl || '',
+      joinedDate: profile?.joinedDate || initialProfile.joinedDate,
+      currency: profile?.currency || initialProfile.currency,
+    }
+  },
   saveProfile: (profile) => {
-    setStored(STORAGE_KEYS.PROFILE, profile)
-    return profile
+    const savedProfile = {
+      name: profile.name || '',
+      photoUrl: profile.photoUrl || '',
+      joinedDate: profile.joinedDate || initialProfile.joinedDate,
+      currency: profile.currency || initialProfile.currency,
+    }
+    setStored(STORAGE_KEYS.PROFILE, savedProfile)
+    return savedProfile
   },
 
   getAccounts: () => getStored(STORAGE_KEYS.ACCOUNTS, initialAccounts),
@@ -156,9 +168,7 @@ export const StorageService = {
     localStorage.removeItem(STORAGE_KEYS.ONBOARDED)
     const emptyProfile = {
       name: '',
-      email: '',
       photoUrl: '',
-      bio: '',
       joinedDate: new Date().toISOString().slice(0, 10),
       currency: 'ZAR (R)',
     }

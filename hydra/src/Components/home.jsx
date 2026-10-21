@@ -88,7 +88,7 @@ const Home = ({
       <Navbar pageNav={pageNav} currentNav="home" profile={profile} />
 
       <div className="hydra-content-wrapper">
-        {/* Welcome Banner with clickable Photo ID avatar */}
+        {/* Welcome banner with clickable profile avatar */}
         <div className="welcome-banner">
           <div className="banner-left">
             <div 
@@ -99,21 +99,17 @@ const Home = ({
             >
               <img
                 src={currentDisplayPhoto}
-                alt="Photo ID"
+                alt="Profile"
                 className="banner-avatar-img"
                 onError={(e) => {
                   e.target.onerror = null
                   e.target.src = defaultProfile
                 }}
               />
-              <span className="banner-role-badge">ID</span>
             </div>
             <div>
               <span className="banner-greeting">WELCOME BACK,</span>
               <h2 className="banner-username">{profile?.name || 'User'}</h2>
-              <span className="banner-course-info">
-                Personal Budget & Finance Tracker
-              </span>
             </div>
           </div>
 
