@@ -36,7 +36,8 @@ const Home = ({
   profile,
   pageNav
 }) => {
-  const currentBalance = budgets.reduce((totalRemaining, budget) => {
+  const totalAccountBalance = accounts.reduce((total, account) => total + Number(account.balance), 0)
+  const totalBudgetedActualSpent = budgets.reduce((total, budget) => {
     const spent = transactions
       .filter(transaction => (
         transaction.type === 'expenditure' &&
@@ -44,8 +45,9 @@ const Home = ({
       ))
       .reduce((sum, transaction) => sum + Number(transaction.amount), 0)
 
-    return totalRemaining + Number(budget.monthlyLimit) - spent
+    return total + spent
   }, 0)
+  const currentBalance = totalAccountBalance - totalBudgetedActualSpent
 
   const accountGroups = ['Bank', 'Cash', 'Savings']
     .map(type => {
@@ -57,12 +59,7 @@ const Home = ({
     })
     .filter(group => accounts.some(account => getAccountTypeLabel(account.type) === group.type))
 
-  // 4. Current savings: total accumulated across savings goals and savings accounts
-  const totalGoalsSavings = goals.reduce((sum, g) => sum + Number(g.currentAmount), 0)
-  const savingsAccountsBalance = accounts
-    .filter(a => a.type === 'Savings')
-    .reduce((sum, a) => sum + Number(a.balance), 0)
-  const currentSavings = totalGoalsSavings + savingsAccountsBalance
+  const currentSavings = goals.reduce((sum, goal) => sum + Number(goal.currentAmount), 0)
 
   // Get the 5 most recent transactions to show in the quick widget
   const recentTransactions = transactions.slice(0, 5)
