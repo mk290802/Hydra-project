@@ -101,6 +101,13 @@ const Home = ({
               R{currentSavings.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
+
+          <div className="stat-card">
+            <span className="stat-label">Money Out</span>
+            <span className="stat-value negative">
+              R{totalBudgetedActualSpent.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          </div>
         </div>
 
         <div className="dash-card">
