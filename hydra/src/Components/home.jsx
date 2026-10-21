@@ -127,7 +127,7 @@ const Home = ({
               className="hydra-btn hydra-btn-outline"
               onClick={() => pageNav('profile')}
             >
-              <span>View Photo ID</span>
+              <span>My Profile</span>
               <ChevronRight size={16} />
             </button>
           </div>
