@@ -11,20 +11,31 @@
 }
 
 .hydra-welcome-card {
-  max-width: 520px;
+  max-width: 1040px;
   width: 100%;
   background: rgba(8, 14, 28, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 20px;
-  padding: 44px 36px;
+  padding: 64px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+  box-sizing: border-box;
+}
+
+.hydra-welcome-intro {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  box-sizing: border-box;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hydra-welcome-form {
+  width: 100%;
 }
 
 .hydra-welcome-logo-box {
@@ -45,38 +56,17 @@
   object-fit: contain;
 }
 
-.hydra-welcome-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #60a5fa;
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  border-radius: 999px;
-  margin-bottom: 18px;
-}
-
 .hydra-welcome-title {
-  font-size: 32px;
+  font-size: clamp(36px, 4vw, 52px);
   font-weight: 700;
   color: #f8fafc;
-  margin: 0 0 12px 0;
-  letter-spacing: -0.5px;
-}
-
-.hydra-welcome-subtitle {
-  font-size: 15px;
-  line-height: 1.6;
-  color: #94a3b8;
-  margin: 0 0 28px 0;
+  margin: 0;
+  letter-spacing: -1px;
 }
 
 .hydra-welcome-name-field {
   width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   text-align: left;
 }
 
@@ -117,51 +107,12 @@
   color: #64748b;
 }
 
-.hydra-welcome-features {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 32px;
-  text-align: left;
-}
-
-.welcome-feature-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-}
-
-.feature-icon-circle {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.feature-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.feature-title {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #f1f5f9;
-}
-
-.feature-desc {
-  font-size: 12px;
+.hydra-welcome-tagline {
+  margin: 0 0 28px;
   color: #94a3b8;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .hydra-welcome-cta {
@@ -180,4 +131,31 @@
 
 .hydra-welcome-cta:hover {
   transform: translateY(-1px);
+}
+
+@media (max-width: 700px) {
+  .hydra-welcome-container {
+    padding: 16px;
+  }
+
+  .hydra-welcome-card {
+    max-width: 520px;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 36px 28px;
+  }
+
+  .hydra-welcome-intro {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hydra-welcome-logo-box {
+    margin-bottom: 18px;
+  }
+
+  .hydra-welcome-title {
+    font-size: 32px;
+    letter-spacing: -0.5px;
+  }
 }
