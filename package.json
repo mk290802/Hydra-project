@@ -1,4 +1,10 @@
 {
+  "scripts": {
+    "dev": "npm --prefix hydra run dev",
+    "build": "npm --prefix hydra run build",
+    "lint": "npm --prefix hydra run lint",
+    "preview": "npm --prefix hydra run preview"
+  },
   "dependencies": {
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
