@@ -7,6 +7,8 @@ import Bargraph from './Components/Bargraph'
 import SavingsGoals from './Components/SavingsGoals'
 import Profile from './Components/Profile'
 import Welcoming from './Components/welcoming'
+import AddCategory from './Components/category'
+
 import { StorageService } from './services/storage'
 
 const App = () => {
