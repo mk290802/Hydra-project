@@ -6,8 +6,6 @@ import {
   Trash2,
   Check,
   X,
-  ArrowUpRight,
-  ArrowDownLeft,
   FileText
 } from 'lucide-react'
 import jsPDF from 'jspdf'
@@ -38,7 +36,6 @@ const Transactions = ({
       return {
         id: groupAccounts[0]?.id,
         type,
-        balance: groupAccounts.reduce((total, account) => total + Number(account.balance), 0),
       }
     })
     .filter(group => group.id)
@@ -47,7 +44,6 @@ const Transactions = ({
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
     amount: '',
-    type: 'expenditure',
     accountId: accounts[0]?.id || '',
     categoryId: categories.find(c => c.type === 'expenditure')?.id || categories[0]?.id || '',
     description: '',
@@ -65,7 +61,7 @@ const Transactions = ({
       id: `tx-${Date.now()}`,
       date: formData.date,
       amount: Number(formData.amount),
-      type: formData.type,
+      type: 'expenditure',
       accountId: selectedAcc?.id || '',
       accountName: selectedAcc ? getAccountTypeLabel(selectedAcc.type) : 'Unassigned',
       categoryId: selectedCat?.id || '',
@@ -78,7 +74,6 @@ const Transactions = ({
     setFormData({
       date: new Date().toISOString().split('T')[0],
       amount: '',
-      type: 'expenditure',
       accountId: accounts[0]?.id || '',
       categoryId: categories.find(c => c.type === 'expenditure')?.id || categories[0]?.id || '',
       description: '',
@@ -273,32 +268,6 @@ const Transactions = ({
             <form onSubmit={handleCreate} className="modal-form">
               <div className="form-row">
                 <div className="form-group">
-                  <label>Transaction Type *</label>
-                  <div className="type-toggle-group">
-                    <button
-                      type="button"
-                      className={`toggle-btn ${formData.type === 'expenditure' ? 'active expense' : ''}`}
-                      onClick={() => {
-                        const cat = categories.find(c => c.type === 'expenditure') || categories[0]
-                        setFormData({ ...formData, type: 'expenditure', categoryId: cat.id })
-                      }}
-                    >
-                      <ArrowDownLeft size={15} /> Expense
-                    </button>
-                    <button
-                      type="button"
-                      className={`toggle-btn ${formData.type === 'income' ? 'active income' : ''}`}
-                      onClick={() => {
-                        const cat = categories.find(c => c.type === 'income') || categories[0]
-                        setFormData({ ...formData, type: 'income', categoryId: cat.id })
-                      }}
-                    >
-                      <ArrowUpRight size={15} /> Income
-                    </button>
-                  </div>
-                </div>
-
-                <div className="form-group">
                   <label>Amount (R) *</label>
                   <input
                     type="number"
@@ -335,7 +304,7 @@ const Transactions = ({
                     ) : (
                       accountGroups.map(group => (
                         <option key={group.type} value={group.id}>
-                          {group.type} (R{group.balance.toFixed(2)})
+                          {group.type}
                         </option>
                       ))
                     )}
@@ -348,11 +317,11 @@ const Transactions = ({
                     value={formData.categoryId}
                     onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                   >
-                    {categories.filter(c => c.type === formData.type).length === 0 ? (
+                    {categories.filter(c => c.type === 'expenditure').length === 0 ? (
                       <option value="">No categories available (add in Categories)</option>
                     ) : (
                       categories
-                        .filter(c => c.type === formData.type)
+                        .filter(c => c.type === 'expenditure')
                         .map(c => (
                           <option key={c.id} value={c.id}>{c.symbol} {c.name}</option>
                         ))
