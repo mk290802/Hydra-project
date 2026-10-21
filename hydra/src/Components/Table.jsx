@@ -58,8 +58,6 @@ const BudgetTable = ({
   })
 
   const totalPlanned = budgetRows.reduce((sum, r) => sum + r.planned, 0)
-  const totalSpent = budgetRows.reduce((sum, r) => sum + r.actualSpent, 0)
-  const totalRemaining = totalPlanned - totalSpent
 
   // Handle Add Budget
   const handleAdd = (e) => {
@@ -120,23 +118,11 @@ const BudgetTable = ({
           </div>
         </div>
 
-        {/* Overall Budget Health */}
+        {/* Total Monthly Budget */}
         <div className="stats-row">
           <div className="stat-card">
             <span className="stat-label">Total Monthly Budget</span>
             <span className="stat-value">R{totalPlanned.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-          </div>
-
-          <div className="stat-card">
-            <span className="stat-label">Total Actual Spent</span>
-            <span className="stat-value negative">R{totalSpent.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-          </div>
-
-          <div className="stat-card">
-            <span className="stat-label">Remaining Safe to Spend</span>
-            <span className={`stat-value ${totalRemaining >= 0 ? 'positive' : 'negative'}`}>
-              R{totalRemaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-            </span>
           </div>
         </div>
 
@@ -208,24 +194,6 @@ const BudgetTable = ({
                 })
               )}
             </tbody>
-            <tfoot>
-              <tr>
-                <td className="font-bold">Total Planned vs Actual</td>
-                <td style={{ textAlign: 'right' }} className="mono font-bold">
-                  R{totalPlanned.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                </td>
-                <td style={{ textAlign: 'right' }} className="mono font-bold">
-                  R{totalSpent.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                </td>
-                <td
-                  style={{ textAlign: 'right' }}
-                  className={`mono font-bold ${totalRemaining >= 0 ? 'positive' : 'negative'}`}
-                >
-                  R{totalRemaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                </td>
-                <td></td>
-              </tr>
-            </tfoot>
           </table>
         </div>
 
