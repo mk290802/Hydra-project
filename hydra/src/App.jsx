@@ -11,7 +11,7 @@ import Profile from './Components/Profile'
 import Welcoming from './Components/welcoming'
 import AddCategory from './Components/category'
 
-import { apiRequest } from './services/api'
+import { apiRequest } from './services/hydraApi'
 import {
   toFrontendCategory,
   toFrontendAccount,
