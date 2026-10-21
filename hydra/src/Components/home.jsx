@@ -184,7 +184,7 @@ const Home = ({
                           </div>
                           <div>
                             <span className="acc-row-name">{acc.name}</span>
-                            <span className="acc-row-type">{acc.type} • {acc.institution}</span>
+                            <span className="acc-row-type">{acc.type}</span>
                           </div>
                         </div>
                         <span className={`acc-row-balance ${isNeg ? 'negative' : 'positive'}`}>

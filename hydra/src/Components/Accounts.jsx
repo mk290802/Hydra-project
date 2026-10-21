@@ -38,7 +38,6 @@ const Accounts = ({
   const [formData, setFormData] = useState({
     name: '',
     type: 'Current',
-    institution: '',
     balance: '',
     color: '#3b82f6',
   })
@@ -62,7 +61,6 @@ const Accounts = ({
       id: `acc-${Date.now()}`,
       name: formData.name.trim(),
       type: formData.type,
-      institution: formData.institution.trim() || (formData.type === 'Cash' ? 'Cash in Hand' : 'Bank Account'),
       balance: Number(formData.balance),
       color: formData.color,
     }
@@ -72,7 +70,6 @@ const Accounts = ({
     setFormData({
       name: '',
       type: 'Current',
-      institution: '',
       balance: '',
       color: '#3b82f6',
     })
@@ -86,7 +83,6 @@ const Accounts = ({
     onUpdateAccount({
       ...editingAccount,
       name: editingAccount.name.trim(),
-      institution: editingAccount.institution?.trim() || (editingAccount.type === 'Cash' ? 'Cash in Hand' : 'Bank Account'),
       balance: Number(editingAccount.balance),
     })
     setEditingAccount(null)
@@ -153,7 +149,6 @@ const Accounts = ({
                   </div>
                   <div className="acc-card-titles">
                     <h3 className="acc-name">{acc.name}</h3>
-                    <span className="acc-sub">{acc.institution || acc.type}</span>
                   </div>
                   <div className="acc-actions">
                     <button
@@ -212,7 +207,7 @@ const Accounts = ({
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Standard Bank Cheque, Capitec Savings, Physical Wallet"
+                    placeholder="e.g. Cheque Account, Savings, Physical Wallet"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
@@ -232,15 +227,6 @@ const Accounts = ({
                     </select>
                   </div>
 
-                  <div className="form-group">
-                    <label>Bank or Institution</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Standard Bank, Capitec, Cash"
-                      value={formData.institution}
-                      onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
-                    />
-                  </div>
                 </div>
 
                 <div className="form-row">
@@ -308,15 +294,6 @@ const Accounts = ({
                 </div>
 
                 <div className="form-row">
-                  <div className="form-group">
-                    <label>Bank or Institution</label>
-                    <input
-                      type="text"
-                      value={editingAccount.institution}
-                      onChange={(e) => setEditingAccount({ ...editingAccount, institution: e.target.value })}
-                    />
-                  </div>
-
                   <div className="form-group">
                     <label>Balance (R)</label>
                     <input
