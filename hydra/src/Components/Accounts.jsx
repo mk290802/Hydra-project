@@ -3,7 +3,6 @@ import Navbar from './navbar'
 import {
   Wallet,
   PlusCircle,
-  ArrowRightLeft,
   Building,
   PiggyBank,
   Banknote,
@@ -29,12 +28,10 @@ const Accounts = ({
   onAddAccount,
   onUpdateAccount,
   onDeleteAccount,
-  onTransferFunds,
   pageNav
 }) => {
   // Modal visibility states
   const [showAddModal, setShowAddModal] = useState(false)
-  const [showTransferModal, setShowTransferModal] = useState(false)
   const [editingAccount, setEditingAccount] = useState(null)
 
   // Form state for adding a new bank account or cash entry
@@ -44,15 +41,6 @@ const Accounts = ({
     institution: '',
     balance: '',
     color: '#3b82f6',
-  })
-
-  // Form state for recording an inter-account transfer
-  const [transferData, setTransferData] = useState({
-    fromAccountId: accounts[0]?.id || '',
-    toAccountId: accounts[1]?.id || '',
-    amount: '',
-    description: 'Moved funds between accounts',
-    date: new Date().toISOString().split('T')[0],
   })
 
   // Calculate total balance across all accounts
@@ -104,30 +92,6 @@ const Accounts = ({
     setEditingAccount(null)
   }
 
-  // Handle recording a transfer between accounts
-  const handleTransfer = (e) => {
-    e.preventDefault()
-    const amount = Number(transferData.amount)
-    if (!amount || amount <= 0) {
-      alert('Please enter a valid transfer amount greater than R0')
-      return
-    }
-    if (transferData.fromAccountId === transferData.toAccountId) {
-      alert('Please choose two different accounts to record a transfer.')
-      return
-    }
-
-    onTransferFunds(transferData)
-    setShowTransferModal(false)
-    setTransferData({
-      fromAccountId: accounts[0]?.id || '',
-      toAccountId: accounts[1]?.id || '',
-      amount: '',
-      description: 'Moved funds between accounts',
-      date: new Date().toISOString().split('T')[0],
-    })
-  }
-
   return (
     <div className="hydra-page-container">
       <Navbar pageNav={pageNav} currentNav="accounts" profile={profile} />
@@ -139,15 +103,6 @@ const Accounts = ({
            
           </div>
           <div className="header-actions">
-            <button
-              type="button"
-              className="hydra-btn hydra-btn-outline"
-              onClick={() => setShowTransferModal(true)}
-              disabled={accounts.length < 2}
-            >
-              <ArrowRightLeft size={16} />
-              <span>Record Transfer</span>
-            </button>
             <button
               type="button"
               className="hydra-btn hydra-btn-primary"
@@ -387,98 +342,6 @@ const Accounts = ({
           </div>
         )}
 
-        {/* Modal to Record an Inter-Account Transfer */}
-        {showTransferModal && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h3>Record Transfer Between Accounts</h3>
-                <button type="button" className="close-btn" onClick={() => setShowTransferModal(false)}>
-                  <X size={18} />
-                </button>
-              </div>
-
-              <form onSubmit={handleTransfer} className="modal-form">
-                <p style={{ color: '#94a3b8', fontSize: '13px', margin: '0 0 8px 0' }}>
-                  Log when you move money from one account to another in real life so your Hydra balances stay aligned.
-                </p>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>From Account (Source)</label>
-                    <select
-                      value={transferData.fromAccountId}
-                      onChange={(e) => setTransferData({ ...transferData, fromAccountId: e.target.value })}
-                    >
-                      {accounts.map(a => (
-                        <option key={a.id} value={a.id}>
-                          {a.name} (R{Number(a.balance).toFixed(2)})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label>To Account (Destination)</label>
-                    <select
-                      value={transferData.toAccountId}
-                      onChange={(e) => setTransferData({ ...transferData, toAccountId: e.target.value })}
-                    >
-                      {accounts.map(a => (
-                        <option key={a.id} value={a.id} disabled={a.id === transferData.fromAccountId}>
-                          {a.name} (R{Number(a.balance).toFixed(2)})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Amount Transferred (R) *</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      required
-                      min="1"
-                      placeholder="e.g. 1000.00"
-                      value={transferData.amount}
-                      onChange={(e) => setTransferData({ ...transferData, amount: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Date</label>
-                    <input
-                      type="date"
-                      required
-                      value={transferData.date}
-                      onChange={(e) => setTransferData({ ...transferData, date: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Note / Description</label>
-                  <input
-                    type="text"
-                    value={transferData.description}
-                    onChange={(e) => setTransferData({ ...transferData, description: e.target.value })}
-                  />
-                </div>
-
-                <div className="modal-actions">
-                  <button type="submit" className="hydra-btn hydra-btn-primary">
-                    <ArrowRightLeft size={16} /> Record Transfer
-                  </button>
-                  <button type="button" className="hydra-btn hydra-btn-secondary" onClick={() => setShowTransferModal(false)}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   )

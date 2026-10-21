@@ -77,38 +77,6 @@ const App = () => {
     setAccounts(prev => prev.filter(a => a.id !== accId))
   }
 
-  // Record transfer between accounts
-  const handleTransferFunds = ({ fromAccountId, toAccountId, amount, description, date }) => {
-    const numAmount = Number(amount)
-    const fromAcc = accounts.find(a => a.id === fromAccountId)
-    const toAcc = accounts.find(a => a.id === toAccountId)
-
-    if (!fromAcc || !toAcc || numAmount <= 0) return
-
-    // Update balances on both accounts
-    setAccounts(prev => prev.map(a => {
-      if (a.id === fromAccountId) return { ...a, balance: Number(a.balance) - numAmount }
-      if (a.id === toAccountId) return { ...a, balance: Number(a.balance) + numAmount }
-      return a
-    }))
-
-    // Add transfer record to transactions ledger
-    const newTx = {
-      id: `tx-${Date.now()}`,
-      date: date || new Date().toISOString().split('T')[0],
-      amount: numAmount,
-      type: 'transfer',
-      accountId: fromAccountId,
-      accountName: `${fromAcc.name} → ${toAcc.name}`,
-      categoryId: 'cat-transfer',
-      categoryName: 'Account Transfer',
-      description: description || `Transfer from ${fromAcc.name} to ${toAcc.name}`,
-      tags: ['transfer'],
-    }
-
-    setTransactions(prev => [newTx, ...prev])
-  }
-
   // --- Transactions Handlers ---
   const handleAddTransaction = (newTx) => {
     setTransactions(prev => [newTx, ...prev])
@@ -234,7 +202,6 @@ const App = () => {
           onAddAccount={handleAddAccount}
           onUpdateAccount={handleUpdateAccount}
           onDeleteAccount={handleDeleteAccount}
-          onTransferFunds={handleTransferFunds}
           pageNav={pageNav}
         />
       )}
