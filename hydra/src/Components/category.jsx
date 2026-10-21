@@ -26,7 +26,6 @@ const AddCategory = ({
   const [formData, setFormData] = useState({
     name: '',
     symbol: '🏷️',
-    color: '#3b82f6',
     defaultBudget: '',
   })
 
@@ -42,7 +41,7 @@ const AddCategory = ({
       name: formData.name.trim(),
       type: 'expenditure',
       symbol: formData.symbol || '🏷️',
-      color: formData.color || '#3b82f6',
+      color: '#3b82f6',
       defaultBudget: Number(formData.defaultBudget) || 0,
     }
 
@@ -51,7 +50,6 @@ const AddCategory = ({
     setFormData({
       name: '',
       symbol: '🏷️',
-      color: '#3b82f6',
       defaultBudget: '',
     })
   }
@@ -94,7 +92,7 @@ const AddCategory = ({
             <div
               key={cat.id}
               className="category-card"
-              style={{ borderLeft: `4px solid ${cat.color || '#3b82f6'}` }}
+              style={{ borderLeft: '4px solid #3b82f6' }}
             >
               <div className="cat-card-header">
                 <span className="cat-emoji-badge">{cat.symbol}</span>
@@ -186,21 +184,6 @@ const AddCategory = ({
                   value={formData.defaultBudget}
                   onChange={(e) => setFormData({ ...formData, defaultBudget: e.target.value })}
                 />
-              </div>
-
-              <div className="form-group">
-                <label>Color Accent</label>
-                <div className="color-picker-row">
-                  {['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#6366f1'].map((col) => (
-                    <button
-                      key={col}
-                      type="button"
-                      className={`color-swatch ${formData.color === col ? 'selected' : ''}`}
-                      style={{ background: col }}
-                      onClick={() => setFormData({ ...formData, color: col })}
-                    />
-                  ))}
-                </div>
               </div>
 
               <div className="modal-actions">

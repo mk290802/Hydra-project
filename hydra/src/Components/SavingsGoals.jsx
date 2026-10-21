@@ -32,7 +32,6 @@ const SavingsGoals = ({
     currentAmount: '',
     targetDate: '',
     category: 'General',
-    color: '#3b82f6',
   })
 
   // State for logging progress towards an existing goal
@@ -50,7 +49,7 @@ const SavingsGoals = ({
       currentAmount: Number(formData.currentAmount) || 0,
       targetDate: formData.targetDate || '2026-12-31',
       category: formData.category,
-      color: formData.color,
+      color: '#3b82f6',
     }
 
     onAddGoal(newGoal)
@@ -61,7 +60,6 @@ const SavingsGoals = ({
       currentAmount: '',
       targetDate: '',
       category: 'General',
-      color: '#3b82f6',
     })
   }
 
@@ -141,7 +139,7 @@ const SavingsGoals = ({
               <div
                 key={g.id}
                 className="goal-card"
-                style={{ borderTop: `4px solid ${g.color || '#3b82f6'}` }}
+                style={{ borderTop: '4px solid #3b82f6' }}
               >
                 <div className="goal-card-header">
                   <div>
@@ -192,7 +190,7 @@ const SavingsGoals = ({
                   <div className="progress-track">
                     <div
                       className={`progress-fill ${isCompleted ? 'ok' : 'primary'}`}
-                      style={{ width: `${percent}%`, background: g.color || '#3b82f6' }}
+                      style={{ width: `${percent}%`, background: '#3b82f6' }}
                     />
                   </div>
                   <span className="progress-percent-label">{percent}%</span>
@@ -287,21 +285,6 @@ const SavingsGoals = ({
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Accent Color</label>
-                  <div className="color-picker-row">
-                    {['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'].map((col) => (
-                      <button
-                        key={col}
-                        type="button"
-                        className={`color-swatch ${formData.color === col ? 'selected' : ''}`}
-                        style={{ background: col }}
-                        onClick={() => setFormData({ ...formData, color: col })}
-                      />
-                    ))}
                   </div>
                 </div>
 
