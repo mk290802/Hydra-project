@@ -179,7 +179,6 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                     <Mail size={16} />
                     <input
                       type="email"
-                      required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     />

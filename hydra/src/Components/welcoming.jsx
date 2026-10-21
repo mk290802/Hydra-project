@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import './welcoming.css'
 import logo from '../images/logo.png'
-import { ArrowRight, ShieldCheck, Wallet, Sparkles } from 'lucide-react'
+import { ArrowRight, ShieldCheck, Wallet, Sparkles, User } from 'lucide-react'
 
 const Welcoming = ({ onContinue }) => {
+  const [name, setName] = useState('')
+
   return (
     <div className="hydra-welcome-container">
       <div className="hydra-welcome-card">
@@ -19,6 +22,21 @@ const Welcoming = ({ onContinue }) => {
         <p className="hydra-welcome-subtitle">
           Take complete control of your finances. Track multiple accounts, monitor spending categories, set savings targets, and balance your monthly budget with ease.
         </p>
+
+        <div className="hydra-welcome-name-field">
+          <label htmlFor="welcome-name">Your name</label>
+          <div className="hydra-welcome-name-input">
+            <User size={16} aria-hidden="true" />
+            <input
+              id="welcome-name"
+              type="text"
+              autoComplete="name"
+              placeholder="Enter your name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </div>
+        </div>
 
         <div className="hydra-welcome-features">
           <div className="welcome-feature-item">
@@ -44,7 +62,7 @@ const Welcoming = ({ onContinue }) => {
         <button
           type="button"
           className="hydra-btn hydra-btn-primary hydra-welcome-cta"
-          onClick={onContinue}
+          onClick={() => onContinue(name.trim())}
         >
           <span>Let's get your money in order!</span>
           <ArrowRight size={18} />

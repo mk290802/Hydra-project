@@ -53,7 +53,8 @@ const App = () => {
   }, [goals])
 
   // --- Onboarding Handler ---
-  const handleContinueFromWelcome = () => {
+  const handleContinueFromWelcome = (name) => {
+    if (name) setProfile(prev => ({ ...prev, name }))
     StorageService.setOnboarded(true)
     setHasOnboarded(true)
     pageNav('home')
