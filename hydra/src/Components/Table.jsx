@@ -60,7 +60,6 @@ const BudgetTable = ({
   const totalPlanned = budgetRows.reduce((sum, r) => sum + r.planned, 0)
   const totalSpent = budgetRows.reduce((sum, r) => sum + r.actualSpent, 0)
   const totalRemaining = totalPlanned - totalSpent
-  const overallPercent = totalPlanned > 0 ? Math.round((totalSpent / totalPlanned) * 100) : 0
 
   // Handle Add Budget
   const handleAdd = (e) => {

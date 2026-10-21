@@ -63,6 +63,8 @@ const Transactions = ({
     .filter(t => t.type === 'expenditure')
     .reduce((sum, t) => sum + Number(t.amount), 0)
 
+  const totalAccountBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0)
+
   // Handle Create Transaction
   const handleCreate = (e) => {
     e.preventDefault()
@@ -225,7 +227,7 @@ const Transactions = ({
       <div className="stats-row mini">
         <div className="stat-card">
           <span className="stat-label">Income</span>
-          <span className="stat-value positive">+R{totalIncome.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
+          <span className="stat-value positive">R{totalAccountBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Expenditure</span>
