@@ -43,10 +43,7 @@ const TransactionsCategories = ({
         {/* Unified Page Header */}
         <div className="page-header-row" style={{ marginBottom: '16px' }}>
           <div>
-            <h1 className="hydra-page-title">Transactions & Categories</h1>
-            <p style={{ color: '#94a3b8', fontSize: '14px', margin: '4px 0 0' }}>
-              Manage your spending ledger, export transaction records, and customize budget categories.
-            </p>
+            <h1 className="hydra-page-title">Manage Transactions</h1>
           </div>
         </div>
 
