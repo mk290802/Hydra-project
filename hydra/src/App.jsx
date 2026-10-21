@@ -1,4 +1,6 @@
+
 import { useState, useEffect } from 'react'
+
 import Home from './Components/home'
 import Accounts from './Components/Accounts'
 import BudgetTable from './Components/Table'
@@ -17,182 +19,555 @@ import {
   toFrontendBudget,
 } from './services/mappers'
 
-
-
-import { StorageService } from './services/storage'
+// The backend returns some resources inside named properties.
+// This helper supports either a direct object or a wrapped response.
+const unwrap = (data, key) => data?.[key] ?? data
 
 const App = () => {
-  // Onboarding state: gates the app until the user clicks through the welcome splash
-  const [hasOnboarded, setHasOnboarded] = useState(() => StorageService.getOnboarded())
-
-  // Navigation state - defaults to Dashboard
+  const [hasCompletedSetup, setHasCompletedSetup] = useState(false)
   const [nav, pageNav] = useState('home')
 
-  // Load initial data from localStorage (or seed defaults if first time)
-  const [profile, setProfile] = useState(() => StorageService.getProfile())
-  const [accounts, setAccounts] = useState(() => StorageService.getAccounts())
-  const [categories, setCategories] = useState(() => StorageService.getCategories())
-  const [transactions, setTransactions] = useState(() => StorageService.getTransactions())
-  const [budgets, setBudgets] = useState(() => StorageService.getBudgets())
-  const [goals, setGoals] = useState(() => StorageService.getGoals())
+  const [profile, setProfile] = useState({ name: '', photoUrl: '' })
+  const [accounts, setAccounts] = useState([])
+  const [categories, setCategories] = useState([])
+  const [transactions, setTransactions] = useState([])
+  const [budgets, setBudgets] = useState([])
+  const [goals, setGoals] = useState([])
 
-  // Save changes to localStorage whenever state updates
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  // Load data from the backend when Hydra starts.
   useEffect(() => {
-    StorageService.saveProfile(profile)
-  }, [profile])
+    let cancelled = false
 
-  useEffect(() => {
-    StorageService.saveAccounts(accounts)
-  }, [accounts])
+    const loadData = async () => {
+      setLoading(true)
+      setError('')
 
-  useEffect(() => {
-    StorageService.saveCategories(categories)
-  }, [categories])
+      try {
+        const [
+          categoriesData,
+          accountsData,
+          transactionsData,
+          budgetsData,
+        ] = await Promise.all([
+          apiRequest('/categories'),
+          apiRequest('/accounts'),
+          apiRequest('/transactions'),
+          apiRequest('/budgets'),
+        ])
 
-  useEffect(() => {
-    StorageService.saveTransactions(transactions)
-  }, [transactions])
+        if (cancelled) return
 
-  useEffect(() => {
-    StorageService.saveBudgets(budgets)
-  }, [budgets])
+        setCategories(
+          (Array.isArray(categoriesData) ? categoriesData : [])
+            .map(toFrontendCategory)
+        )
 
-  useEffect(() => {
-    StorageService.saveGoals(goals)
-  }, [goals])
+        setAccounts(
+          (Array.isArray(accountsData) ? accountsData : [])
+            .map(toFrontendAccount)
+        )
 
-  // --- Onboarding Handler ---
+        setTransactions(
+          (Array.isArray(transactionsData) ? transactionsData : [])
+            .map(toFrontendTransaction)
+        )
+
+        setBudgets(
+          (Array.isArray(budgetsData) ? budgetsData : [])
+            .map(toFrontendBudget)
+        )
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Could not load Hydra data.')
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadData()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const handleContinueFromWelcome = (name) => {
-    if (name) setProfile(prev => ({ ...prev, name }))
-    StorageService.setOnboarded(true)
-    setHasOnboarded(true)
+    setProfile((previous) => ({ ...previous, name }))
+    setHasCompletedSetup(true)
     pageNav('home')
   }
 
-  // --- Profile Handler ---
-  const handleUpdateProfile = (updated) => {
-    setProfile(updated)
+  const handleUpdateProfile = (updatedProfile) => {
+    setProfile(updatedProfile)
   }
 
-  // --- Accounts Handlers ---
-  const handleAddAccount = (newAcc) => {
-    setAccounts(prev => [newAcc, ...prev])
-  }
+  // ACCOUNTS
 
-  const handleUpdateAccount = (updatedAcc) => {
-    setAccounts(prev => prev.map(a => a.id === updatedAcc.id ? updatedAcc : a))
-  }
+  const handleAddAccount = async (newAccount) => {
+    try {
+      setError('')
 
-  const handleDeleteAccount = (accId) => {
-    setAccounts(prev => prev.filter(a => a.id !== accId))
-  }
+      const result = await apiRequest('/accounts', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: newAccount.type,
+          opening_balance: Number(
+            newAccount.opening_balance ?? newAccount.balance ?? 0
+          ),
+        }),
+      })
 
-  // --- Transactions Handlers ---
-  const handleAddTransaction = (newTx) => {
-    setTransactions(prev => [newTx, ...prev])
+      const savedAccount = toFrontendAccount(
+        unwrap(result, 'account')
+      )
 
-    // Update the linked account's balance
-    setAccounts(prev => prev.map(a => {
-      if (a.id === newTx.accountId) {
-        const change = newTx.type === 'income' ? Number(newTx.amount) : -Number(newTx.amount)
-        return { ...a, balance: Number(a.balance) + change }
-      }
-      return a
-    }))
-  }
-
-  const handleUpdateTransaction = (updatedTx) => {
-    setTransactions(prev => prev.map(t => t.id === updatedTx.id ? updatedTx : t))
-  }
-
-  const handleDeleteTransaction = (txId) => {
-    setTransactions(prev => prev.filter(t => t.id !== txId))
-  }
-
-  // --- Categories Handlers ---
-  const handleAddCategory = (newCat) => {
-    setCategories(prev => [...prev, newCat])
-    // If it has a default budget, automatically create a budget entry too
-    if (newCat.defaultBudget > 0 && newCat.type === 'expenditure') {
-      const newBudget = {
-        id: `bud-${Date.now()}`,
-        categoryId: newCat.id,
-        categoryName: newCat.name,
-        monthlyLimit: Number(newCat.defaultBudget),
-        period: 'Monthly',
-      }
-      setBudgets(prev => [...prev, newBudget])
+      setAccounts((previous) => [savedAccount, ...previous])
+    } catch (err) {
+      setError(err.message || 'Could not add the account.')
     }
   }
 
-  const handleUpdateCategory = (updatedCat) => {
-    setCategories(prev => prev.map(c => c.id === updatedCat.id ? updatedCat : c))
+  const handleUpdateAccount = async (updatedAccount) => {
+    try {
+      setError('')
+
+      const result = await apiRequest(
+        `/accounts/${updatedAccount.id}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            type: updatedAccount.type,
+            opening_balance: Number(
+              updatedAccount.opening_balance ?? updatedAccount.balance ?? 0
+            ),
+          }),
+        }
+      )
+
+      const savedAccount = toFrontendAccount(
+        unwrap(result, 'account')
+      )
+
+      setAccounts((previous) =>
+        previous.map((account) =>
+          account.id === savedAccount.id ? savedAccount : account
+        )
+      )
+    } catch (err) {
+      setError(err.message || 'Could not update the account.')
+    }
   }
 
-  const handleDeleteCategory = (catId) => {
-    setCategories(prev => prev.filter(c => c.id !== catId))
-    setBudgets(prev => prev.filter(b => b.categoryId !== catId))
+  const handleDeleteAccount = async (accountId) => {
+    try {
+      setError('')
+      await apiRequest(`/accounts/${accountId}`, { method: 'DELETE' })
+
+      setAccounts((previous) =>
+        previous.filter((account) => account.id !== String(accountId))
+      )
+    } catch (err) {
+      setError(err.message || 'Could not delete the account.')
+    }
   }
 
-  // --- Budgets Handlers ---
-  const handleAddBudget = (newBud) => {
-    setBudgets(prev => [...prev, newBud])
+  // TRANSACTIONS
+
+  const handleAddTransaction = async (newTransaction) => {
+    try {
+      setError('')
+
+      // The backend accepts "income" and "expense".
+      const backendType =
+        newTransaction.type === 'income' ? 'income' : 'expense'
+
+      const result = await apiRequest('/transactions', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: backendType,
+          amount: Number(newTransaction.amount),
+          date: newTransaction.date,
+          category_id: newTransaction.categoryId
+            ? Number(newTransaction.categoryId)
+            : null,
+          account_id: newTransaction.accountId
+            ? Number(newTransaction.accountId)
+            : null,
+          description: newTransaction.description ?? '',
+        }),
+      })
+
+      const savedTransaction = toFrontendTransaction(
+        unwrap(result, 'transaction')
+      )
+
+      setTransactions((previous) => [savedTransaction, ...previous])
+
+      // Refresh account balances because the backend calculates them.
+      const accountsData = await apiRequest('/accounts')
+      setAccounts(
+        (Array.isArray(accountsData) ? accountsData : [])
+          .map(toFrontendAccount)
+      )
+
+      // Refresh category spending after an expense.
+      const categoriesData = await apiRequest('/categories')
+      setCategories(
+        (Array.isArray(categoriesData) ? categoriesData : [])
+          .map(toFrontendCategory)
+      )
+    } catch (err) {
+      setError(err.message || 'Could not add the transaction.')
+    }
   }
 
-  const handleUpdateBudget = (updatedBud) => {
-    setBudgets(prev => prev.map(b => b.id === updatedBud.id ? updatedBud : b))
+  const handleUpdateTransaction = async (updatedTransaction) => {
+    try {
+      setError('')
+
+      const result = await apiRequest(
+        `/transactions/${updatedTransaction.id}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            type:
+              updatedTransaction.type === 'income'
+                ? 'income'
+                : 'expense',
+            amount: Number(updatedTransaction.amount),
+            date: updatedTransaction.date,
+            category_id: updatedTransaction.categoryId
+              ? Number(updatedTransaction.categoryId)
+              : null,
+            account_id: updatedTransaction.accountId
+              ? Number(updatedTransaction.accountId)
+              : null,
+            description: updatedTransaction.description ?? '',
+          }),
+        }
+      )
+
+      const savedTransaction = toFrontendTransaction(
+        unwrap(result, 'transaction')
+      )
+
+      setTransactions((previous) =>
+        previous.map((transaction) =>
+          transaction.id === savedTransaction.id
+            ? savedTransaction
+            : transaction
+        )
+      )
+
+      const [accountsData, categoriesData] = await Promise.all([
+        apiRequest('/accounts'),
+        apiRequest('/categories'),
+      ])
+
+      setAccounts(
+        (Array.isArray(accountsData) ? accountsData : [])
+          .map(toFrontendAccount)
+      )
+      setCategories(
+        (Array.isArray(categoriesData) ? categoriesData : [])
+          .map(toFrontendCategory)
+      )
+    } catch (err) {
+      setError(err.message || 'Could not update the transaction.')
+    }
   }
 
-  const handleDeleteBudget = (budId) => {
-    setBudgets(prev => prev.filter(b => b.id !== budId))
+  const handleDeleteTransaction = async (transactionId) => {
+    try {
+      setError('')
+      await apiRequest(`/transactions/${transactionId}`, {
+        method: 'DELETE',
+      })
+
+      setTransactions((previous) =>
+        previous.filter(
+          (transaction) => transaction.id !== String(transactionId)
+        )
+      )
+
+      const [accountsData, categoriesData] = await Promise.all([
+        apiRequest('/accounts'),
+        apiRequest('/categories'),
+      ])
+
+      setAccounts(
+        (Array.isArray(accountsData) ? accountsData : [])
+          .map(toFrontendAccount)
+      )
+      setCategories(
+        (Array.isArray(categoriesData) ? categoriesData : [])
+          .map(toFrontendCategory)
+      )
+    } catch (err) {
+      setError(err.message || 'Could not delete the transaction.')
+    }
   }
 
-  // --- Savings Goals Handlers ---
+  // CATEGORIES
+
+  const handleAddCategory = async (newCategory) => {
+    try {
+      setError('')
+
+      const result = await apiRequest('/categories', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: newCategory.name,
+          budget: Number(newCategory.defaultBudget ?? newCategory.budget ?? 0),
+        }),
+      })
+
+      const savedCategory = toFrontendCategory(
+        unwrap(result, 'category')
+      )
+
+      setCategories((previous) => [...previous, savedCategory])
+
+      // Create a monthly budget if the category has a default budget.
+      const defaultBudget = Number(
+        newCategory.defaultBudget ?? newCategory.budget ?? 0
+      )
+
+      if (defaultBudget > 0) {
+        const now = new Date()
+        const month = `${now.getFullYear()}-${String(
+          now.getMonth() + 1
+        ).padStart(2, '0')}-01`
+
+        const budgetResult = await apiRequest('/budgets', {
+          method: 'POST',
+          body: JSON.stringify({
+            category_id: Number(savedCategory.id),
+            month,
+            planned_amount: defaultBudget,
+          }),
+        })
+
+        const savedBudget = toFrontendBudget(
+          unwrap(budgetResult, 'budget')
+        )
+
+        setBudgets((previous) => [...previous, savedBudget])
+      }
+    } catch (err) {
+      setError(err.message || 'Could not add the category.')
+    }
+  }
+
+  const handleUpdateCategory = async (updatedCategory) => {
+    try {
+      setError('')
+
+      const result = await apiRequest(
+        `/categories/${updatedCategory.id}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            name: updatedCategory.name,
+            budget: Number(
+              updatedCategory.defaultBudget ?? updatedCategory.budget ?? 0
+            ),
+          }),
+        }
+      )
+
+      const savedCategory = toFrontendCategory(
+        unwrap(result, 'category')
+      )
+
+      setCategories((previous) =>
+        previous.map((category) =>
+          category.id === savedCategory.id ? savedCategory : category
+        )
+      )
+    } catch (err) {
+      setError(err.message || 'Could not update the category.')
+    }
+  }
+
+  const handleDeleteCategory = async (categoryId) => {
+    try {
+      setError('')
+      await apiRequest(`/categories/${categoryId}`, {
+        method: 'DELETE',
+      })
+
+      setCategories((previous) =>
+        previous.filter((category) => category.id !== String(categoryId))
+      )
+
+      setBudgets((previous) =>
+        previous.filter(
+          (budget) => budget.categoryId !== String(categoryId)
+        )
+      )
+    } catch (err) {
+      setError(err.message || 'Could not delete the category.')
+    }
+  }
+
+  // BUDGETS
+
+  const handleAddBudget = async (newBudget) => {
+    try {
+      setError('')
+
+      const result = await apiRequest('/budgets', {
+        method: 'POST',
+        body: JSON.stringify({
+          category_id: Number(newBudget.categoryId),
+          month:
+            newBudget.month ||
+            `${new Date().getFullYear()}-${String(
+              new Date().getMonth() + 1
+            ).padStart(2, '0')}-01`,
+          planned_amount: Number(newBudget.monthlyLimit),
+        }),
+      })
+
+      const savedBudget = toFrontendBudget(
+        unwrap(result, 'budget')
+      )
+
+      setBudgets((previous) => [...previous, savedBudget])
+    } catch (err) {
+      setError(err.message || 'Could not add the budget.')
+    }
+  }
+
+  const handleUpdateBudget = async (updatedBudget) => {
+    try {
+      setError('')
+
+      const result = await apiRequest(
+        `/budgets/${updatedBudget.id}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            category_id: Number(updatedBudget.categoryId),
+            month:
+              updatedBudget.month ||
+              `${new Date().getFullYear()}-${String(
+                new Date().getMonth() + 1
+              ).padStart(2, '0')}-01`,
+            planned_amount: Number(updatedBudget.monthlyLimit),
+          }),
+        }
+      )
+
+      const savedBudget = toFrontendBudget(
+        unwrap(result, 'budget')
+      )
+
+      setBudgets((previous) =>
+        previous.map((budget) =>
+          budget.id === savedBudget.id ? savedBudget : budget
+        )
+      )
+    } catch (err) {
+      setError(err.message || 'Could not update the budget.')
+    }
+  }
+
+  const handleDeleteBudget = async (budgetId) => {
+    try {
+      setError('')
+      await apiRequest(`/budgets/${budgetId}`, {
+        method: 'DELETE',
+      })
+
+      setBudgets((previous) =>
+        previous.filter((budget) => budget.id !== String(budgetId))
+      )
+    } catch (err) {
+      setError(err.message || 'Could not delete the budget.')
+    }
+  }
+
+  // SAVINGS GOALS
+  // Goals are still held in React state because the backend does not
+  // currently have a goals table or API routes.
+
   const handleAddGoal = (newGoal) => {
-    setGoals(prev => [newGoal, ...prev])
+    setGoals((previous) => [newGoal, ...previous])
   }
 
   const handleUpdateGoal = (updatedGoal) => {
-    setGoals(prev => prev.map(g => g.id === updatedGoal.id ? updatedGoal : g))
+    setGoals((previous) =>
+      previous.map((goal) =>
+        goal.id === updatedGoal.id ? updatedGoal : goal
+      )
+    )
   }
 
   const handleDeleteGoal = (goalId) => {
-    setGoals(prev => prev.filter(g => g.id !== goalId))
+    setGoals((previous) =>
+      previous.filter((goal) => goal.id !== goalId)
+    )
   }
 
-  // Record additional amount contributed towards a goal
   const handleContributeGoal = (goalId, amount) => {
-    const numAmount = Number(amount)
-    if (numAmount <= 0) return
+    const numberAmount = Number(amount)
+    if (numberAmount <= 0) return
 
-    setGoals(prev => prev.map(g => {
-      if (g.id === goalId) {
-        return { ...g, currentAmount: Number(g.currentAmount) + numAmount }
-      }
-      return g
-    }))
+    setGoals((previous) =>
+      previous.map((goal) =>
+        goal.id === goalId
+          ? {
+              ...goal,
+              currentAmount:
+                Number(goal.currentAmount ?? 0) + numberAmount,
+            }
+          : goal
+      )
+    )
   }
 
-  // Handle deleting the user's account and clearing personal data
   const handleDeleteProfile = () => {
-    const cleared = StorageService.clearAll()
-    setProfile(cleared.profile)
-    setAccounts(cleared.accounts)
-    setCategories(cleared.categories)
-    setTransactions(cleared.transactions)
-    setBudgets(cleared.budgets)
-    setGoals(cleared.goals)
-    setHasOnboarded(false)
+    setProfile({ name: '', photoUrl: '' })
+    setHasCompletedSetup(false)
     pageNav('home')
   }
 
-  // Gating check: on a fresh session or after account deletion, render ONLY the welcoming splash
-  if (!hasOnboarded) {
+  // Show loading while the backend data is being fetched.
+  if (loading) {
+    return <div className="hydra-app">Loading Hydra...</div>
+  }
+
+  // Keep the app visible if the backend request fails.
+  if (error && !hasCompletedSetup) {
+    return (
+      <div className="hydra-app">
+        <p role="alert">{error}</p>
+        <button onClick={() => window.location.reload()}>
+          Try again
+        </button>
+      </div>
+    )
+  }
+
+  if (!hasCompletedSetup) {
     return <Welcoming onContinue={handleContinueFromWelcome} />
   }
 
   return (
     <div className="hydra-app">
+      {error && (
+        <div role="alert" className="error-message">
+          {error}
+          <button onClick={() => setError('')}>Dismiss</button>
+        </div>
+      )}
+
       {nav === 'home' && (
         <Home
           accounts={accounts}
