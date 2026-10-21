@@ -7,7 +7,6 @@ import {
   ArrowRightLeft,
   PlusCircle,
   PiggyBank,
-  AlertTriangle,
   ReceiptText,
   CreditCard,
   Building,
@@ -63,16 +62,6 @@ const Home = ({
 
   // Get the 5 most recent transactions to show in the quick widget
   const recentTransactions = transactions.slice(0, 5)
-
-  // Calculate budget spending progress for the top 4 budgeted categories
-  const budgetProgress = budgets.slice(0, 4).map(b => {
-    const spent = transactions
-      .filter(t => t.type === 'expenditure' && (t.categoryId === b.categoryId || t.categoryName === b.categoryName))
-      .reduce((sum, t) => sum + Number(t.amount), 0)
-    const limit = Number(b.monthlyLimit)
-    const percent = limit > 0 ? Math.round((spent / limit) * 100) : 0
-    return { ...b, spent, limit, percent, isOver: spent > limit }
-  })
 
   const currentDisplayPhoto = profile?.photoUrl || defaultProfile
 
@@ -199,49 +188,6 @@ const Home = ({
               </div>
             </div>
 
-            {/* Monthly Budget Limits Widget */}
-            <div className="dash-card">
-              <div className="dash-card-header">
-                <div className="header-title-box">
-                  <AlertTriangle size={18} className="header-icon" />
-                  <h3>Category Budgets Overview</h3>
-                </div>
-                <button
-                  type="button"
-                  className="card-text-link"
-                  onClick={() => pageNav('budgets')}
-                >
-                  Full Table <ChevronRight size={14} />
-                </button>
-              </div>
-
-              <div className="budget-summary-list">
-                {budgetProgress.length === 0 ? (
-                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
-                    No budget limits configured yet. Click Full Table to create a budget.
-                  </div>
-                ) : (
-                  budgetProgress.map(b => (
-                    <div key={b.id} className="budget-row-item">
-                      <div className="budget-row-header">
-                        <span className="budget-row-cat">{b.categoryName}</span>
-                        <span className="budget-row-amounts">
-                          R{b.spent.toLocaleString('en-ZA')} / R{b.limit.toLocaleString('en-ZA')}
-                        </span>
-                      </div>
-                      <div className="progress-bar-wrapper">
-                        <div className="progress-track">
-                          <div
-                            className={`progress-fill ${b.isOver ? 'over' : b.percent > 80 ? 'warning' : 'ok'}`}
-                            style={{ width: `${Math.min(b.percent, 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
           </div>
 
           {/* RIGHT: Recent Transactions & Savings Goals */}
