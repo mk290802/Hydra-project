@@ -13,6 +13,8 @@ import {
   TrendingUp
 } from 'lucide-react'
 
+const DEFAULT_ACCOUNT_COLOR = '#3b82f6'
+
 // Match icon to bank account or physical cash
 const accountTypeIcons = {
   Current: Building,
@@ -39,7 +41,6 @@ const Accounts = ({
     name: '',
     type: 'Current',
     balance: '',
-    color: '#3b82f6',
   })
 
   // Calculate total balance across all accounts
@@ -62,7 +63,7 @@ const Accounts = ({
       name: formData.name.trim(),
       type: formData.type,
       balance: Number(formData.balance),
-      color: formData.color,
+      color: DEFAULT_ACCOUNT_COLOR,
     }
 
     onAddAccount(newAcc)
@@ -71,7 +72,6 @@ const Accounts = ({
       name: '',
       type: 'Current',
       balance: '',
-      color: '#3b82f6',
     })
   }
 
@@ -141,10 +141,10 @@ const Accounts = ({
               <div
                 key={acc.id}
                 className="account-card"
-                style={{ borderTop: `4px solid ${acc.color || '#3b82f6'}` }}
+                style={{ borderTop: `4px solid ${DEFAULT_ACCOUNT_COLOR}` }}
               >
                 <div className="acc-card-header">
-                  <div className="acc-badge-icon" style={{ background: `${acc.color || '#3b82f6'}25`, color: acc.color || '#3b82f6' }}>
+                  <div className="acc-badge-icon" style={{ background: `${DEFAULT_ACCOUNT_COLOR}25`, color: DEFAULT_ACCOUNT_COLOR }}>
                     <Icon size={20} />
                   </div>
                   <div className="acc-card-titles">
@@ -229,33 +229,16 @@ const Accounts = ({
 
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Current Balance (R) *</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      required
-                      placeholder="e.g. 5000.00"
-                      value={formData.balance}
-                      onChange={(e) => setFormData({ ...formData, balance: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Accent Color</label>
-                    <div className="color-picker-row">
-                      {['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'].map((col) => (
-                        <button
-                          key={col}
-                          type="button"
-                          className={`color-swatch ${formData.color === col ? 'selected' : ''}`}
-                          style={{ background: col }}
-                          onClick={() => setFormData({ ...formData, color: col })}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                <div className="form-group">
+                  <label>Current Balance (R) *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    placeholder="e.g. 5000.00"
+                    value={formData.balance}
+                    onChange={(e) => setFormData({ ...formData, balance: e.target.value })}
+                  />
                 </div>
 
                 <div className="modal-actions">

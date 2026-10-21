@@ -179,7 +179,7 @@ const Home = ({
                         tabIndex={0}
                       >
                         <div className="acc-row-left">
-                          <div className="acc-mini-icon" style={{ background: `${acc.color || '#3b82f6'}20`, color: acc.color || '#3b82f6' }}>
+                          <div className="acc-mini-icon" style={{ background: '#3b82f620', color: '#3b82f6' }}>
                             <Icon size={16} />
                           </div>
                           <div>
