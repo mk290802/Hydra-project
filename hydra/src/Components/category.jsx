@@ -6,8 +6,7 @@ import {
   Trash2,
   Check,
   X,
-  ArrowDownLeft,
-  ArrowUpRight
+  ArrowDownLeft
 } from 'lucide-react'
 
 const COMMON_EMOJIS = ['🛒', '🎬', '🍻', '💡', '🚗', '🍽️', '🏠', '📚', '💼', '💻', '🎓', '🏥', '✈️', '🎮', '👗', '🎁', '⚡', '☕']
@@ -22,21 +21,18 @@ const AddCategory = ({
   onDeleteCategory,
   pageNav
 }) => {
-  // Tab switch between expenditure and income categories
-  const [activeTab, setActiveTab] = useState('expenditure') // 'expenditure' or 'income'
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingCategory, setEditingCategory] = useState(null)
 
   // Form State
   const [formData, setFormData] = useState({
     name: '',
-    type: 'expenditure',
     symbol: '🏷️',
     color: '#3b82f6',
     defaultBudget: '',
   })
 
-  const filteredCategories = categories.filter(c => c.type === activeTab)
+  const filteredCategories = categories.filter(c => c.type === 'expenditure')
 
   // Handle Add Category
   const handleCreate = (e) => {
@@ -46,7 +42,7 @@ const AddCategory = ({
     const newCat = {
       id: `cat-${Date.now()}`,
       name: formData.name.trim(),
-      type: formData.type,
+      type: 'expenditure',
       symbol: formData.symbol || '🏷️',
       color: formData.color || '#3b82f6',
       defaultBudget: Number(formData.defaultBudget) || 0,
@@ -56,7 +52,6 @@ const AddCategory = ({
     setShowAddModal(false)
     setFormData({
       name: '',
-      type: activeTab,
       symbol: '🏷️',
       color: '#3b82f6',
       defaultBudget: '',
@@ -86,10 +81,7 @@ const AddCategory = ({
           <button
             type="button"
             className="hydra-btn hydra-btn-primary"
-            onClick={() => {
-              setFormData({ ...formData, type: activeTab })
-              setShowAddModal(true)
-            }}
+            onClick={() => setShowAddModal(true)}
           >
             <PlusCircle size={16} />
             <span>Add Category</span>
@@ -97,24 +89,11 @@ const AddCategory = ({
         </div>
       </div>
 
-      {/* Tab switch between Expenditure and Income */}
       <div className="category-tabs-bar">
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === 'expenditure' ? 'active expense' : ''}`}
-          onClick={() => setActiveTab('expenditure')}
-        >
+        <span className="tab-btn active expense">
           <ArrowDownLeft size={16} />
-          <span>Expenditure Categories ({categories.filter(c => c.type === 'expenditure').length})</span>
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === 'income' ? 'active income' : ''}`}
-          onClick={() => setActiveTab('income')}
-        >
-          <ArrowUpRight size={16} />
-          <span>Income Categories ({categories.filter(c => c.type === 'income').length})</span>
-        </button>
+          <span>Expenditure Categories ({filteredCategories.length})</span>
+        </span>
       </div>
 
       {/* Categories Grid */}
@@ -183,26 +162,6 @@ const AddCategory = ({
 
             <form onSubmit={handleCreate} className="modal-form">
               <div className="form-group">
-                <label>Category Type</label>
-                <div className="type-toggle-group">
-                  <button
-                    type="button"
-                    className={`toggle-btn ${formData.type === 'expenditure' ? 'active expense' : ''}`}
-                    onClick={() => setFormData({ ...formData, type: 'expenditure' })}
-                  >
-                    <ArrowDownLeft size={15} /> Expenditure
-                  </button>
-                  <button
-                    type="button"
-                    className={`toggle-btn ${formData.type === 'income' ? 'active income' : ''}`}
-                    onClick={() => setFormData({ ...formData, type: 'income' })}
-                  >
-                    <ArrowUpRight size={15} /> Income
-                  </button>
-                </div>
-              </div>
-
-              <div className="form-group">
                 <label>Category Name *</label>
                 <input
                   type="text"
@@ -229,18 +188,16 @@ const AddCategory = ({
                 </div>
               </div>
 
-              {formData.type === 'expenditure' && (
-                <div className="form-group">
-                  <label>Suggested Monthly Budget (R)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="e.g. 1500.00"
-                    value={formData.defaultBudget}
-                    onChange={(e) => setFormData({ ...formData, defaultBudget: e.target.value })}
-                  />
-                </div>
-              )}
+              <div className="form-group">
+                <label>Suggested Monthly Budget (R)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 1500.00"
+                  value={formData.defaultBudget}
+                  onChange={(e) => setFormData({ ...formData, defaultBudget: e.target.value })}
+                />
+              </div>
 
               <div className="form-group">
                 <label>Color Accent</label>
