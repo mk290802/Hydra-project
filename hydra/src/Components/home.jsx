@@ -144,7 +144,6 @@ const Home = ({
             <span className={`stat-value ${currentBalance >= 0 ? 'positive' : 'negative'}`}>
               R{currentBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="stat-note">Available liquid funds & net balance</span>
           </div>
 
           <div className="stat-card">
@@ -152,7 +151,6 @@ const Home = ({
             <span className="stat-value positive">
               R{currentSavings.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="stat-note">Accumulated across savings goals & accounts</span>
           </div>
         </div>
 
