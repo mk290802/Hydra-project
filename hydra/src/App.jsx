@@ -17,7 +17,7 @@ import {
   toFrontendAccount,
   toFrontendTransaction,
   toFrontendBudget,
-} from './services/mappers'
+} from './services/mapping'
 
 // The backend returns some resources inside named properties.
 // This helper supports either a direct object or a wrapped response.
