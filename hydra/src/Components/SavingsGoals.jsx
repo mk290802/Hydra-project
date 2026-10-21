@@ -90,10 +90,9 @@ const SavingsGoals = ({
     setLogAmount('')
   }
 
-  // My calculations for overall savings progress
+  // Summary totals for savings goals
   const totalTarget = goals.reduce((sum, g) => sum + Number(g.targetAmount), 0)
   const totalSaved = goals.reduce((sum, g) => sum + Number(g.currentAmount), 0)
-  const overallProgress = totalTarget > 0 ? Math.round((totalSaved / totalTarget) * 100) : 0
 
   return (
     <div className="hydra-page-container">
@@ -116,7 +115,7 @@ const SavingsGoals = ({
           </div>
         </div>
 
-        {/* My summary cards for total goals and progress */}
+        {/* Summary cards for total goals */}
         <div className="stats-row">
           <div className="stat-card">
             <span className="stat-label">Total Targeted Savings</span>
@@ -130,11 +129,6 @@ const SavingsGoals = ({
             <span className="stat-note">Current accumulated savings</span>
           </div>
 
-          <div className="stat-card">
-            <span className="stat-label">Overall Progress</span>
-            <span className="stat-value positive">{overallProgress}%</span>
-            <span className="stat-note">Of total targeted savings</span>
-          </div>
         </div>
 
         {/* Display all my savings goals in a card grid */}
