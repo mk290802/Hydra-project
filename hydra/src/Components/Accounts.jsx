@@ -44,9 +44,19 @@ const Accounts = ({
     balance: '',
   })
 
-  const totalsByType = accounts.reduce((totals, account) => {
-    const group = getAccountGroup(account.type)
-    totals[group] += Number(account.balance)
+  const groupedAccounts = ['Bank', 'Cash', 'Savings']
+    .map(type => {
+      const groupAccounts = accounts.filter(account => getAccountGroup(account.type) === type)
+      return {
+        type,
+        accounts: groupAccounts,
+        balance: groupAccounts.reduce((total, account) => total + Number(account.balance), 0),
+      }
+    })
+    .filter(group => group.accounts.length > 0)
+
+  const totalsByType = groupedAccounts.reduce((totals, group) => {
+    totals[group.type] = group.balance
     return totals
   }, { Bank: 0, Cash: 0, Savings: 0 })
   const totalBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0)
@@ -64,7 +74,16 @@ const Accounts = ({
       color: DEFAULT_ACCOUNT_COLOR,
     }
 
-    onAddAccount(newAcc)
+    const existingGroupAccount = accounts.find(account => getAccountGroup(account.type) === formData.type)
+    if (existingGroupAccount) {
+      onUpdateAccount({
+        ...existingGroupAccount,
+        type: formData.type,
+        balance: Number(existingGroupAccount.balance) + Number(formData.balance),
+      })
+    } else {
+      onAddAccount(newAcc)
+    }
     setShowAddModal(false)
     setFormData({
       type: '',
@@ -77,10 +96,13 @@ const Accounts = ({
     e.preventDefault()
     if (!editingAccount) return
 
-    onUpdateAccount({
-      ...editingAccount,
-      name: getAccountGroup(editingAccount.type),
-      balance: Number(editingAccount.balance),
+    editingAccount.accounts.forEach((account, index) => {
+      onUpdateAccount({
+        ...account,
+        name: editingAccount.type,
+        type: editingAccount.type,
+        balance: index === 0 ? Number(editingAccount.balance) : 0,
+      })
     })
     setEditingAccount(null)
   }
@@ -140,14 +162,14 @@ const Accounts = ({
 
         {/* List of Bank Accounts and Cash */}
         <div className="accounts-grid">
-          {accounts.map((acc) => {
-            const accountGroup = getAccountGroup(acc.type)
-            const Icon = accountTypeIcons[accountGroup] || Wallet
-            const accTransactions = transactions.filter(t => t.accountId === acc.id)
+          {groupedAccounts.map((group) => {
+            const Icon = accountTypeIcons[group.type] || Wallet
+            const accountIds = new Set(group.accounts.map(account => account.id))
+            const transactionCount = transactions.filter(t => accountIds.has(t.accountId)).length
 
             return (
               <div
-                key={acc.id}
+                key={group.type}
                 className="account-card"
                 style={{ borderTop: `4px solid ${DEFAULT_ACCOUNT_COLOR}` }}
               >
@@ -156,14 +178,14 @@ const Accounts = ({
                     <Icon size={20} />
                   </div>
                   <div className="acc-card-titles">
-                    <h3 className="acc-name">{accountGroup}</h3>
+                    <h3 className="acc-name">{group.type}</h3>
                   </div>
                   <div className="acc-actions">
                     <button
                       type="button"
                       className="icon-btn"
-                      onClick={() => setEditingAccount(acc)}
-                      title="Edit Account"
+                      onClick={() => setEditingAccount({ ...group, balance: String(group.balance) })}
+                      title={`Edit ${group.type} total`}
                     >
                       <Edit2 size={15} />
                     </button>
@@ -171,11 +193,11 @@ const Accounts = ({
                       type="button"
                       className="icon-btn danger"
                       onClick={() => {
-                        if (window.confirm(`Are you sure you want to delete this ${accountGroup} account?`)) {
-                          onDeleteAccount(acc.id)
+                        if (window.confirm(`Are you sure you want to delete all ${group.type} accounts?`)) {
+                          group.accounts.forEach(account => onDeleteAccount(account.id))
                         }
                       }}
-                      title="Delete Account"
+                      title={`Delete ${group.type} accounts`}
                     >
                       <Trash2 size={15} />
                     </button>
@@ -185,13 +207,13 @@ const Accounts = ({
                 <div className="acc-balance-section">
                   <span className="balance-label">Current Balance</span>
                   <div className="balance-amount positive">
-                    R{Number(acc.balance).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    R{group.balance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                 </div>
 
                 <div className="acc-footer-info">
-                  <span className="badge-tag">{accountGroup}</span>
-                  <span className="tx-count">{accTransactions.length} tracked transactions</span>
+                  <span className="badge-tag">{group.type}</span>
+                  <span className="tx-count">{transactionCount} tracked transactions</span>
                 </div>
               </div>
             )
@@ -257,7 +279,7 @@ const Accounts = ({
           <div className="modal-overlay">
             <div className="modal-content">
               <div className="modal-header">
-                <h3>Edit Account: {editingAccount.name}</h3>
+                <h3>Edit {editingAccount.type} Total</h3>
                 <button type="button" className="close-btn" onClick={() => setEditingAccount(null)}>
                   <X size={18} />
                 </button>

@@ -50,6 +50,16 @@ const Home = ({
   const totalAccountBalance = accounts.reduce((sum, a) => sum + Number(a.balance), 0)
   const currentBalance = totalAccountBalance !== 0 ? totalAccountBalance : (totalIncome - totalSpent)
 
+  const accountGroups = ['Bank', 'Cash', 'Savings']
+    .map(type => {
+      const groupAccounts = accounts.filter(account => getAccountTypeLabel(account.type) === type)
+      return {
+        type,
+        balance: groupAccounts.reduce((total, account) => total + Number(account.balance), 0),
+      }
+    })
+    .filter(group => accounts.some(account => getAccountTypeLabel(account.type) === group.type))
+
   // 4. Current savings: total accumulated across savings goals and savings accounts
   const totalGoalsSavings = goals.reduce((sum, g) => sum + Number(g.currentAmount), 0)
   const savingsAccountsBalance = accounts
@@ -162,22 +172,22 @@ const Home = ({
                   className="card-text-link"
                   onClick={() => pageNav('accounts')}
                 >
-                  Manage ({accounts.length}) <ChevronRight size={14} />
+                  Manage ({accountGroups.length}) <ChevronRight size={14} />
                 </button>
               </div>
 
               <div className="accounts-summary-list">
-                {accounts.length === 0 ? (
+                {accountGroups.length === 0 ? (
                   <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
                     No accounts registered yet. Click Manage to add an account.
                   </div>
                 ) : (
-                  accounts.map(acc => {
-                    const Icon = accountTypeIcons[acc.type] || Wallet
-                    const isNeg = acc.balance < 0
+                  accountGroups.map(group => {
+                    const Icon = accountTypeIcons[group.type] || Wallet
+                    const isNeg = group.balance < 0
                     return (
                       <div
-                        key={acc.id}
+                        key={group.type}
                         className="acc-row"
                         onClick={() => pageNav('accounts')}
                         role="button"
@@ -188,11 +198,11 @@ const Home = ({
                             <Icon size={16} />
                           </div>
                           <div>
-                            <span className="acc-row-name">{getAccountTypeLabel(acc.type)}</span>
+                            <span className="acc-row-name">{group.type}</span>
                           </div>
                         </div>
                         <span className={`acc-row-balance ${isNeg ? 'negative' : 'positive'}`}>
-                          R{Number(acc.balance).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                          R{group.balance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
                         </span>
                       </div>
                     )
