@@ -1,5 +1,5 @@
 import logo from '../images/logo.png'
-import defaultProfile from '../images/profile.png'
+import defaultProfile from '../images/Default profile.png'
 import {
   LayoutDashboard,
   Wallet,
