@@ -6,8 +6,6 @@ import {
   Trash2,
   Check,
   X,
-  AlertTriangle,
-  CheckCircle2
 } from 'lucide-react'
 
 const BudgetTable = ({
@@ -157,14 +155,13 @@ const BudgetTable = ({
                 <th style={{ textAlign: 'right' }}>Planned Limit</th>
                 <th style={{ textAlign: 'right' }}>Actual Spent</th>
                 <th style={{ textAlign: 'right' }}>Remaining</th>
-                <th style={{ textAlign: 'center' }}>Status</th>
                 <th style={{ textAlign: 'center' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {budgetRows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="empty-table-cell">
+                  <td colSpan={5} className="empty-table-cell">
                     No category budgets defined yet. Click "Set Category Budget" to create your first limit.
                   </td>
                 </tr>
@@ -187,19 +184,6 @@ const BudgetTable = ({
                         className={`mono font-semibold ${item.isOver ? 'negative' : 'positive'}`}
                       >
                         R{item.remaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                      </td>
-                      <td style={{ textAlign: 'center' }}>
-                        {item.isOver ? (
-                          <span className="badge-danger">
-                            <AlertTriangle size={12} style={{ marginRight: '4px' }} />
-                            Over Limit
-                          </span>
-                        ) : (
-                          <span className="badge-success">
-                            <CheckCircle2 size={12} style={{ marginRight: '4px' }} />
-                            On Track
-                          </span>
-                        )}
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <div className="table-actions">
@@ -245,7 +229,7 @@ const BudgetTable = ({
                 >
                   R{totalRemaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
                 </td>
-                <td colSpan={2}></td>
+                <td></td>
               </tr>
             </tfoot>
           </table>
