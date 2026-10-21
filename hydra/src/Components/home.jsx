@@ -236,7 +236,6 @@ const Home = ({
                             style={{ width: `${Math.min(b.percent, 100)}%` }}
                           />
                         </div>
-                        <span className="progress-percent-label">{b.percent}%</span>
                       </div>
                     </div>
                   ))
