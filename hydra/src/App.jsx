@@ -9,6 +9,7 @@ import Profile from './Components/Profile'
 import Welcoming from './Components/welcoming'
 import AddCategory from './Components/category'
 
+
 import { StorageService } from './services/storage'
 
 const App = () => {
@@ -251,9 +252,9 @@ const App = () => {
         />
       )}
 
-      {(nav === 'transactions' || nav === 'categories' || nav === 'addCategory') && (
+      {nav === 'transactions' && (
         <TransactionsCategories
-          initialTab={nav === 'categories' || nav === 'addCategory' ? 'categories' : 'transactions'}
+          initialTab="transactions"
           transactions={transactions}
           accounts={accounts}
           categories={categories}
@@ -261,6 +262,18 @@ const App = () => {
           onAddTransaction={handleAddTransaction}
           onUpdateTransaction={handleUpdateTransaction}
           onDeleteTransaction={handleDeleteTransaction}
+          onAddCategory={handleAddCategory}
+          onUpdateCategory={handleUpdateCategory}
+          onDeleteCategory={handleDeleteCategory}
+          pageNav={pageNav}
+        />
+      )}
+
+      {(nav === 'categories' || nav === 'addCategory') && (
+        <AddCategory
+          categories={categories}
+          transactions={transactions}
+          profile={profile}
           onAddCategory={handleAddCategory}
           onUpdateCategory={handleUpdateCategory}
           onDeleteCategory={handleDeleteCategory}

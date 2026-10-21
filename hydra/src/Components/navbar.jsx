@@ -6,6 +6,7 @@ import {
   PieChart,
   BarChart3,
   ReceiptText,
+  Tags,
   Target,
   UserCheck
 } from 'lucide-react'
@@ -21,6 +22,7 @@ const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
     { key: 'accounts', label: 'Accounts', icon: Wallet },
     { key: 'budgets', label: 'Budgets', icon: PieChart },
     { key: 'transactions', label: 'Transactions', icon: ReceiptText },
+    { key: 'categories', label: 'Categories', icon: Tags },
     { key: 'reports', label: 'Analytics', icon: BarChart3 },
     { key: 'goals', label: 'Goals', icon: Target },
   ]
@@ -43,8 +45,8 @@ const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
         <nav className="hydra-nav-links" aria-label="Main Navigation">
           {navItems.map((item) => {
             const Icon = item.icon
-            const isActive = currentNav === item.key || 
-              (item.key === 'transactions' && (currentNav === 'categories' || currentNav === 'addCategory')) ||
+            const isActive = currentNav === item.key ||
+              (item.key === 'categories' && currentNav === 'addCategory') ||
               (item.key === 'budgets' && currentNav === 'explore') || 
               (item.key === 'reports' && currentNav === 'category')
 
