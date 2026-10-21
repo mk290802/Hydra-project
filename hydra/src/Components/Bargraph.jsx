@@ -32,10 +32,6 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
       .sort((a, b) => b.amount - a.amount)
   }, [transactions])
 
-  const totalIncome = transactions
-    .filter(t => t.type === 'income')
-    .reduce((sum, t) => sum + Number(t.amount), 0)
-
   const totalExpense = transactions
     .filter(t => t.type === 'expenditure')
     .reduce((sum, t) => sum + Number(t.amount), 0)
@@ -53,16 +49,6 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
 
         {/* Highlight Metrics */}
         <div className="stats-row mini">
-          <div className="stat-card">
-            <span className="stat-label">Total expenses</span>
-            <span className="stat-value negative">R{totalExpense.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-           
-          </div>
-          <div className="stat-card">
-            <span className="stat-label">Total Income</span>
-            <span className="stat-value positive">R{totalIncome.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            
-          </div>
           <div className="stat-card">
             <span className="stat-label">Top Expense Category</span>
             <span className="stat-value highlight">
