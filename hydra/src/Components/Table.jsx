@@ -126,22 +126,17 @@ const BudgetTable = ({
           <div className="stat-card">
             <span className="stat-label">Total Monthly Budget</span>
             <span className="stat-value">R{totalPlanned.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            <span className="stat-note">Across {budgets.length} budgeted categories</span>
           </div>
 
           <div className="stat-card">
             <span className="stat-label">Total Actual Spent</span>
             <span className="stat-value negative">R{totalSpent.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-            <span className="stat-note">{overallPercent}% of total allocation used</span>
           </div>
 
           <div className="stat-card">
             <span className="stat-label">Remaining Safe to Spend</span>
             <span className={`stat-value ${totalRemaining >= 0 ? 'positive' : 'negative'}`}>
               R{totalRemaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-            </span>
-            <span className="stat-note">
-              {totalRemaining >= 0 ? 'Overall within limits' : 'Over budget threshold!'}
             </span>
           </div>
         </div>
