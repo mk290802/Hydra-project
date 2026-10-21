@@ -10,10 +10,27 @@ import {
 } from 'lucide-react'
 
 const Home = ({
+  accounts = [],
   transactions = [],
+  budgets = [],
+  goals = [],
   profile,
   pageNav
 }) => {
+  const totalAccountBalance = accounts.reduce((total, account) => total + Number(account.balance), 0)
+  const totalBudgetedActualSpent = budgets.reduce((total, budget) => {
+    const spent = transactions
+      .filter(transaction => (
+        transaction.type === 'expenditure' &&
+        (transaction.categoryId === budget.categoryId || transaction.categoryName === budget.categoryName)
+      ))
+      .reduce((sum, transaction) => sum + Number(transaction.amount), 0)
+
+    return total + spent
+  }, 0)
+  const currentBalance = totalAccountBalance - totalBudgetedActualSpent
+  const currentSavings = goals.reduce((total, goal) => total + Number(goal.currentAmount), 0)
+
   // Get the 5 most recent transactions to show in the quick widget
   const recentTransactions = transactions.slice(0, 5)
 
@@ -67,6 +84,22 @@ const Home = ({
               <span>My Profile</span>
               <ChevronRight size={16} />
             </button>
+          </div>
+        </div>
+
+        <div className="stats-row">
+          <div className="stat-card">
+            <span className="stat-label">Current balance</span>
+            <span className={`stat-value ${currentBalance >= 0 ? 'positive' : 'negative'}`}>
+              R{currentBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-label">Current savings</span>
+            <span className="stat-value positive">
+              R{currentSavings.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
           </div>
         </div>
 

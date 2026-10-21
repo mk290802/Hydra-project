@@ -186,7 +186,10 @@ const App = () => {
     <div className="hydra-app">
       {nav === 'home' && (
         <Home
+          accounts={accounts}
           transactions={transactions}
+          budgets={budgets}
+          goals={goals}
           profile={profile}
           pageNav={pageNav}
         />
