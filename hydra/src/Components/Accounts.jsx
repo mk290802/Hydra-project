@@ -55,10 +55,6 @@ const Accounts = ({
     })
     .filter(group => group.accounts.length > 0)
 
-  const totalsByType = groupedAccounts.reduce((totals, group) => {
-    totals[group.type] = group.balance
-    return totals
-  }, { Bank: 0, Cash: 0, Savings: 0 })
   const totalBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0)
 
   // Handle adding a new bank account or cash fund
@@ -129,33 +125,12 @@ const Accounts = ({
           </div>
         </div>
 
-        {/* Financial Summary Cards */}
+        {/* Total Account Balance */}
         <div className="stats-row">
           <div className="stat-card">
             <span className="stat-label">Total Across All Accounts</span>
             <span className="stat-value positive">
               R{totalBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
-
-          <div className="stat-card">
-            <span className="stat-label">Total Bank Accounts</span>
-            <span className="stat-value highlight">
-              R{totalsByType.Bank.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
-
-          <div className="stat-card">
-            <span className="stat-label">Total Cash</span>
-            <span className="stat-value highlight">
-              R{totalsByType.Cash.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
-
-          <div className="stat-card">
-            <span className="stat-label">Total Savings</span>
-            <span className="stat-value highlight">
-              R{totalsByType.Savings.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
         </div>
