@@ -5,8 +5,7 @@ import {
   Edit2,
   Trash2,
   Check,
-  X,
-  ArrowDownLeft
+  X
 } from 'lucide-react'
 
 const COMMON_EMOJIS = ['🛒', '🎬', '🍻', '💡', '🚗', '🍽️', '🏠', '📚', '💼', '💻', '🎓', '🏥', '✈️', '🎮', '👗', '🎁', '⚡', '☕']
@@ -86,13 +85,6 @@ const AddCategory = ({
             <span>Add Category</span>
           </button>
         </div>
-      </div>
-
-      <div className="category-tabs-bar">
-        <span className="tab-btn active expense">
-          <ArrowDownLeft size={16} />
-          <span>Expenditure Categories ({filteredCategories.length})</span>
-        </span>
       </div>
 
       {/* Categories Grid */}
