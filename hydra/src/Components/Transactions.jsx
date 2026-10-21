@@ -2,7 +2,6 @@ import { useState } from 'react'
 import Navbar from './navbar'
 import {
   PlusCircle,
-  Download,
   Edit2,
   Trash2,
   Check,
@@ -11,7 +10,6 @@ import {
   ArrowDownLeft,
   FileText
 } from 'lucide-react'
-import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 
@@ -121,32 +119,6 @@ const Transactions = ({
     return { headers, rows }
   }
 
-  // Export to Excel (.xlsx)
-  const handleExportExcel = () => {
-    if (!transactions.length) return
-
-    const { headers, rows } = buildExportRows()
-
-    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])
-    worksheet['!cols'] = [
-      { wch: 12 }, // Date
-      { wch: 12 }, // Type
-      { wch: 14 }, // Amount
-      { wch: 20 }, // Account
-      { wch: 20 }, // Category
-      { wch: 40 }, // Description
-      { wch: 24 }  // Tags
-    ]
-
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Transactions')
-
-    XLSX.writeFile(
-      workbook,
-      `hydra_transactions_${new Date().toISOString().slice(0, 10)}.xlsx`
-    )
-  }
-
   // Export to PDF
   const handleExportPDF = () => {
     if (!transactions.length) return
@@ -184,15 +156,6 @@ const Transactions = ({
           {!embedded && <h1 className="hydra-page-title">Transactions</h1>}
         </div>
         <div className="header-actions">
-          <button
-            type="button"
-            className="hydra-btn hydra-btn-outline"
-            onClick={handleExportExcel}
-            disabled={transactions.length === 0}
-          >
-            <Download size={16} />
-            <span>Export Excel</span>
-          </button>
           <button
             type="button"
             className="hydra-btn hydra-btn-outline"
