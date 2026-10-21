@@ -34,11 +34,6 @@ const Transactions = ({
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingTx, setEditingTx] = useState(null)
 
-  // Filters
-  const [typeFilter, setTypeFilter] = useState('ALL')
-  const [accountFilter, setAccountFilter] = useState('ALL')
-  const [categoryFilter, setCategoryFilter] = useState('ALL')
-
   const accountGroups = ['Bank', 'Cash', 'Savings']
     .map(type => {
       const groupAccounts = accounts.filter(account => getAccountTypeLabel(account.type) === type)
@@ -60,26 +55,11 @@ const Transactions = ({
     description: '',
   })
 
-  // Filtered list
-  const filteredTransactions = transactions.filter((tx) => {
-    const matchesType = typeFilter === 'ALL' || tx.type === typeFilter
-    const txAccount = accounts.find(account => account.id === tx.accountId)
-    const matchesAccount = accountFilter === 'ALL' || (
-      txAccount
-        ? getAccountTypeLabel(txAccount.type) === accountFilter
-        : tx.accountName === accountFilter
-    )
-    const matchesCategory = categoryFilter === 'ALL' || tx.categoryId === categoryFilter
-
-    return matchesType && matchesAccount && matchesCategory
-  })
-
-  // Calculations for filtered
-  const totalFilteredIncome = filteredTransactions
+  const totalIncome = transactions
     .filter(t => t.type === 'income')
     .reduce((sum, t) => sum + Number(t.amount), 0)
 
-  const totalFilteredExpense = filteredTransactions
+  const totalExpense = transactions
     .filter(t => t.type === 'expenditure')
     .reduce((sum, t) => sum + Number(t.amount), 0)
 
@@ -137,7 +117,7 @@ const Transactions = ({
   // Export transactions helper
   const buildExportRows = () => {
     const headers = ['Date', 'Type', 'Amount (R)', 'Account', 'Category', 'Description', 'Tags']
-    const rows = (filteredTransactions || []).map(t => [
+    const rows = transactions.map(t => [
       t.date || '',
       t.type || '',
       typeof t.amount === 'number' ? t.amount : Number(t.amount) || 0,
@@ -151,7 +131,7 @@ const Transactions = ({
 
   // Export to Excel (.xlsx)
   const handleExportExcel = () => {
-    if (!filteredTransactions.length) return
+    if (!transactions.length) return
 
     const { headers, rows } = buildExportRows()
 
@@ -177,7 +157,7 @@ const Transactions = ({
 
   // Export to PDF
   const handleExportPDF = () => {
-    if (!filteredTransactions.length) return
+    if (!transactions.length) return
 
     const { headers, rows } = buildExportRows()
     const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' })
@@ -216,7 +196,7 @@ const Transactions = ({
             type="button"
             className="hydra-btn hydra-btn-outline"
             onClick={handleExportExcel}
-            disabled={filteredTransactions.length === 0}
+            disabled={transactions.length === 0}
           >
             <Download size={16} />
             <span>Export Excel</span>
@@ -225,7 +205,7 @@ const Transactions = ({
             type="button"
             className="hydra-btn hydra-btn-outline"
             onClick={handleExportPDF}
-            disabled={filteredTransactions.length === 0}
+            disabled={transactions.length === 0}
           >
             <FileText size={16} />
             <span>Export PDF</span>
@@ -241,55 +221,20 @@ const Transactions = ({
         </div>
       </div>
 
-      {/* Transaction Filters */}
-      <div className="filter-panel">
-        <div className="filter-controls">
-          <div className="filter-group">
-            <label>Type:</label>
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-              <option value="ALL">All Types</option>
-              <option value="income">Income (+)</option>
-              <option value="expenditure">Expense (-)</option>
-              <option value="transfer">Transfer (⇄)</option>
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Account:</label>
-            <select value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
-              <option value="ALL">All Accounts</option>
-              {accountGroups.map(group => (
-                <option key={group.type} value={group.type}>{group.type}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Category:</label>
-            <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-              <option value="ALL">All Categories</option>
-              {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.symbol} {c.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
       {/* Ledger Summary Cards */}
       <div className="stats-row mini">
         <div className="stat-card">
           <span className="stat-label">Income</span>
-          <span className="stat-value positive">+R{totalFilteredIncome.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
+          <span className="stat-value positive">+R{totalIncome.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Expenditure</span>
-          <span className="stat-value negative">-R{totalFilteredExpense.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
+          <span className="stat-value negative">-R{totalExpense.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Net Movement</span>
-          <span className={`stat-value ${(totalFilteredIncome - totalFilteredExpense) >= 0 ? 'positive' : 'negative'}`}>
-            R{(totalFilteredIncome - totalFilteredExpense).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+          <span className={`stat-value ${(totalIncome - totalExpense) >= 0 ? 'positive' : 'negative'}`}>
+            R{(totalIncome - totalExpense).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
           </span>
         </div>
       </div>
@@ -308,14 +253,14 @@ const Transactions = ({
             </tr>
           </thead>
           <tbody>
-            {filteredTransactions.length === 0 ? (
+            {transactions.length === 0 ? (
               <tr>
                 <td colSpan={6} className="empty-table-cell">
-                  No transactions match the selected filters.
+                  No transactions recorded yet.
                 </td>
               </tr>
             ) : (
-              filteredTransactions.map((tx) => {
+              transactions.map((tx) => {
                 const isIncome = tx.type === 'income'
                 const isTransfer = tx.type === 'transfer'
 
