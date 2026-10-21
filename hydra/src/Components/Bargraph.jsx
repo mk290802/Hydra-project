@@ -19,7 +19,9 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
     const grouped = {}
 
     expenseTxs.forEach((tx) => {
-      const cat = tx.categoryName || 'Other'
+      const cat = tx.categoryName && tx.categoryName !== 'Unassigned'
+        ? tx.categoryName
+        : 'Please add category'
       grouped[cat] = (grouped[cat] || 0) + Number(tx.amount)
     })
 
