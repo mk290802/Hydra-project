@@ -1,65 +1,19 @@
 import Navbar from './navbar'
 import defaultProfile from '../images/profile.png'
 import {
-  Wallet,
   ArrowUpRight,
   ArrowDownLeft,
   ArrowRightLeft,
   PlusCircle,
-  PiggyBank,
   ReceiptText,
-  CreditCard,
-  Building,
-  Banknote,
   ChevronRight
 } from 'lucide-react'
 
-// Match icon to account type
-const accountTypeIcons = {
-  Bank: Building,
-  Current: Building,
-  Savings: PiggyBank,
-  'Credit Card': CreditCard,
-  Cash: Banknote,
-}
-
-const getAccountTypeLabel = (type) => (
-  type === 'Cash' || type === 'Savings' ? type : 'Bank'
-)
-
 const Home = ({
-  accounts = [],
   transactions = [],
-  budgets = [],
-  goals = [],
   profile,
   pageNav
 }) => {
-  const totalAccountBalance = accounts.reduce((total, account) => total + Number(account.balance), 0)
-  const totalBudgetedActualSpent = budgets.reduce((total, budget) => {
-    const spent = transactions
-      .filter(transaction => (
-        transaction.type === 'expenditure' &&
-        (transaction.categoryId === budget.categoryId || transaction.categoryName === budget.categoryName)
-      ))
-      .reduce((sum, transaction) => sum + Number(transaction.amount), 0)
-
-    return total + spent
-  }, 0)
-  const currentBalance = totalAccountBalance - totalBudgetedActualSpent
-
-  const accountGroups = ['Bank', 'Cash', 'Savings']
-    .map(type => {
-      const groupAccounts = accounts.filter(account => getAccountTypeLabel(account.type) === type)
-      return {
-        type,
-        balance: groupAccounts.reduce((total, account) => total + Number(account.balance), 0),
-      }
-    })
-    .filter(group => accounts.some(account => getAccountTypeLabel(account.type) === group.type))
-
-  const currentSavings = goals.reduce((sum, goal) => sum + Number(goal.currentAmount), 0)
-
   // Get the 5 most recent transactions to show in the quick widget
   const recentTransactions = transactions.slice(0, 5)
 
@@ -116,177 +70,50 @@ const Home = ({
           </div>
         </div>
 
-        {/* Financial Summary Cards */}
-        <div className="stats-row">
-          <div className="stat-card">
-            <span className="stat-label">Current balance</span>
-            <span className={`stat-value ${currentBalance >= 0 ? 'positive' : 'negative'}`}>
-              R{currentBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
+        <div className="dash-card">
+          <div className="dash-card-header">
+            <div className="header-title-box">
+              <ReceiptText size={18} className="header-icon" />
+              <h3>Recent Spending Activity</h3>
+            </div>
+            <button
+              type="button"
+              className="card-text-link"
+              onClick={() => pageNav('transactions')}
+            >
+              View All ({transactions.length}) <ChevronRight size={14} />
+            </button>
           </div>
 
-          <div className="stat-card">
-            <span className="stat-label">Current savings</span>
-            <span className="stat-value positive">
-              R{currentSavings.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
-        </div>
-
-        {/* Two-Column Dashboard Widgets */}
-        <div className="dashboard-grid">
-          {/* LEFT: Accounts Balances & Category Budget Limits */}
-          <div className="dash-col">
-            {/* Account Balances Widget */}
-            <div className="dash-card">
-              <div className="dash-card-header">
-                <div className="header-title-box">
-                  <Wallet size={18} className="header-icon" />
-                  <h3>Account Balances</h3>
-                </div>
-                <button
-                  type="button"
-                  className="card-text-link"
-                  onClick={() => pageNav('accounts')}
-                >
-                  Manage ({accountGroups.length}) <ChevronRight size={14} />
-                </button>
+          <div className="recent-tx-list">
+            {recentTransactions.length === 0 ? (
+              <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
+                No transactions recorded yet. Click Log Transaction to add one.
               </div>
+            ) : (
+              recentTransactions.map(tx => {
+                const isInc = tx.type === 'income'
+                const isTrf = tx.type === 'transfer'
 
-              <div className="accounts-summary-list">
-                {accountGroups.length === 0 ? (
-                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
-                    No accounts registered yet. Click Manage to add an account.
-                  </div>
-                ) : (
-                  accountGroups.map(group => {
-                    const Icon = accountTypeIcons[group.type] || Wallet
-                    const isNeg = group.balance < 0
-                    return (
-                      <div
-                        key={group.type}
-                        className="acc-row"
-                        onClick={() => pageNav('accounts')}
-                        role="button"
-                        tabIndex={0}
-                      >
-                        <div className="acc-row-left">
-                          <div className="acc-mini-icon" style={{ background: '#3b82f620', color: '#3b82f6' }}>
-                            <Icon size={16} />
-                          </div>
-                          <div>
-                            <span className="acc-row-name">{group.type}</span>
-                          </div>
-                        </div>
-                        <span className={`acc-row-balance ${isNeg ? 'negative' : 'positive'}`}>
-                          R{group.balance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                        </span>
+                return (
+                  <div key={tx.id} className="recent-tx-item">
+                    <div className="recent-tx-left">
+                      <div className={`tx-icon-bubble ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
+                        {isInc ? <ArrowUpRight size={14} /> : isTrf ? <ArrowRightLeft size={14} /> : <ArrowDownLeft size={14} />}
                       </div>
-                    )
-                  })
-                )}
-              </div>
-            </div>
-
-          </div>
-
-          {/* RIGHT: Recent Transactions & Savings Goals */}
-          <div className="dash-col">
-            {/* Recent Transactions Widget */}
-            <div className="dash-card">
-              <div className="dash-card-header">
-                <div className="header-title-box">
-                  <ReceiptText size={18} className="header-icon" />
-                  <h3>Recent Spending Activity</h3>
-                </div>
-                <button
-                  type="button"
-                  className="card-text-link"
-                  onClick={() => pageNav('transactions')}
-                >
-                  View All ({transactions.length}) <ChevronRight size={14} />
-                </button>
-              </div>
-
-              <div className="recent-tx-list">
-                {recentTransactions.length === 0 ? (
-                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
-                    No transactions recorded yet. Click Log Transaction to add one.
-                  </div>
-                ) : (
-                  recentTransactions.map(tx => {
-                    const isInc = tx.type === 'income'
-                    const isTrf = tx.type === 'transfer'
-
-                    return (
-                      <div key={tx.id} className="recent-tx-item">
-                        <div className="recent-tx-left">
-                          <div className={`tx-icon-bubble ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
-                            {isInc ? <ArrowUpRight size={14} /> : isTrf ? <ArrowRightLeft size={14} /> : <ArrowDownLeft size={14} />}
-                          </div>
-                          <div>
-                            <span className="recent-tx-desc">{tx.description}</span>
-                            <span className="recent-tx-meta">{tx.categoryName} • {tx.date}</span>
-                          </div>
-                        </div>
-                        <span className={`recent-tx-amount ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
-                          {isInc ? '+R' : isTrf ? '⇄ R' : '-R'}
-                          {Number(tx.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                        </span>
+                      <div>
+                        <span className="recent-tx-desc">{tx.description}</span>
+                        <span className="recent-tx-meta">{tx.categoryName} • {tx.date}</span>
                       </div>
-                    )
-                  })
-                )}
-              </div>
-            </div>
-
-            {/* Savings Goals Widget */}
-            <div className="dash-card">
-              <div className="dash-card-header">
-                <div className="header-title-box">
-                  <PiggyBank size={18} className="header-icon" />
-                  <h3>My Savings Targets</h3>
-                </div>
-                <button
-                  type="button"
-                  className="card-text-link"
-                  onClick={() => pageNav('goals')}
-                >
-                  Goals ({goals.length}) <ChevronRight size={14} />
-                </button>
-              </div>
-
-              <div className="dash-goals-list">
-                {goals.length === 0 ? (
-                  <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13.5px' }}>
-                    No savings targets created yet. Click Goals to start saving.
+                    </div>
+                    <span className={`recent-tx-amount ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>
+                      {isInc ? '+R' : isTrf ? '⇄ R' : '-R'}
+                      {Number(tx.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                    </span>
                   </div>
-                ) : (
-                  goals.slice(0, 3).map(g => {
-                    const percent = Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100))
-                    return (
-                      <div key={g.id} className="goal-mini-item">
-                        <div className="goal-mini-header">
-                          <span className="goal-mini-name">{g.name}</span>
-                          <span className="goal-mini-num">
-                            R{Number(g.currentAmount).toLocaleString('en-ZA')} / R{Number(g.targetAmount).toLocaleString('en-ZA')}
-                          </span>
-                        </div>
-                        <div className="progress-bar-wrapper">
-                          <div className="progress-track">
-                            <div
-                              className="progress-fill primary"
-                              style={{ width: `${percent}%`, background: g.color || '#3b82f6' }}
-                            />
-                          </div>
-                          <span className="progress-percent-label">{percent}%</span>
-                        </div>
-                      </div>
-                    )
-                  })
-                )}
-              </div>
-            </div>
+                )
+              })
+            )}
           </div>
         </div>
       </div>
