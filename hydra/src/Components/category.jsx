@@ -73,7 +73,7 @@ const AddCategory = ({
     <div className="categories-pane">
       <div className="page-header-row" style={embedded ? { marginTop: '0' } : {}}>
         <div>
-          {!embedded && <h1 className="hydra-page-title">Category Management</h1>}
+          {!embedded && <h1 className="hydra-page-title">Manage Categories</h1>}
         </div>
         <div className="header-actions">
           <button
