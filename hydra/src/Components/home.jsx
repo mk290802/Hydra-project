@@ -24,6 +24,10 @@ const accountTypeIcons = {
   Cash: Banknote,
 }
 
+const getAccountTypeLabel = (type) => (
+  type === 'Cash' || type === 'Savings' ? type : 'Bank'
+)
+
 const Home = ({
   accounts = [],
   transactions = [],
@@ -184,8 +188,7 @@ const Home = ({
                             <Icon size={16} />
                           </div>
                           <div>
-                            <span className="acc-row-name">{acc.name}</span>
-                            <span className="acc-row-type">{acc.type}</span>
+                            <span className="acc-row-name">{getAccountTypeLabel(acc.type)}</span>
                           </div>
                         </div>
                         <span className={`acc-row-balance ${isNeg ? 'negative' : 'positive'}`}>

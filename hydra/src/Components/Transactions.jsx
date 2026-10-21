@@ -16,6 +16,10 @@ import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 
+const getAccountTypeLabel = (type) => (
+  type === 'Cash' || type === 'Savings' ? type : 'Bank'
+)
+
 const Transactions = ({
   embedded = false,
   transactions = [],
@@ -84,7 +88,7 @@ const Transactions = ({
       amount: Number(formData.amount),
       type: formData.type,
       accountId: selectedAcc?.id || '',
-      accountName: selectedAcc?.name || 'Unassigned',
+      accountName: selectedAcc ? getAccountTypeLabel(selectedAcc.type) : 'Unassigned',
       categoryId: selectedCat?.id || '',
       categoryName: selectedCat?.name || 'Unassigned',
       description: formData.description.trim(),
@@ -112,7 +116,9 @@ const Transactions = ({
 
     onUpdateTransaction({
       ...editingTx,
-      accountName: selectedAcc?.name || editingTx.accountName || 'Unassigned',
+      accountName: selectedAcc
+        ? getAccountTypeLabel(selectedAcc.type)
+        : editingTx.accountName || 'Unassigned',
       categoryName: selectedCat?.name || editingTx.categoryName || 'Unassigned',
       amount: Number(editingTx.amount),
     })
@@ -442,7 +448,9 @@ const Transactions = ({
                       <option value="">No accounts available (add in Accounts)</option>
                     ) : (
                       accounts.map(a => (
-                        <option key={a.id} value={a.id}>{a.name} (R{Number(a.balance).toFixed(2)})</option>
+                        <option key={a.id} value={a.id}>
+                          {getAccountTypeLabel(a.type)} (R{Number(a.balance).toFixed(2)})
+                        </option>
                       ))
                     )}
                   </select>

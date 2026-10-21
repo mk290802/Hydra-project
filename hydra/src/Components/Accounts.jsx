@@ -40,7 +40,6 @@ const Accounts = ({
 
   // Form state for adding a new bank account or cash entry
   const [formData, setFormData] = useState({
-    name: '',
     type: '',
     balance: '',
   })
@@ -55,11 +54,11 @@ const Accounts = ({
   // Handle adding a new bank account or cash fund
   const handleCreateAccount = (e) => {
     e.preventDefault()
-    if (!formData.name.trim() || !formData.type || formData.balance === '') return
+    if (!formData.type || formData.balance === '') return
 
     const newAcc = {
       id: `acc-${Date.now()}`,
-      name: formData.name.trim(),
+      name: getAccountGroup(formData.type),
       type: formData.type,
       balance: Number(formData.balance),
       color: DEFAULT_ACCOUNT_COLOR,
@@ -68,7 +67,6 @@ const Accounts = ({
     onAddAccount(newAcc)
     setShowAddModal(false)
     setFormData({
-      name: '',
       type: '',
       balance: '',
     })
@@ -81,7 +79,7 @@ const Accounts = ({
 
     onUpdateAccount({
       ...editingAccount,
-      name: editingAccount.name.trim(),
+      name: getAccountGroup(editingAccount.type),
       balance: Number(editingAccount.balance),
     })
     setEditingAccount(null)
@@ -158,7 +156,7 @@ const Accounts = ({
                     <Icon size={20} />
                   </div>
                   <div className="acc-card-titles">
-                    <h3 className="acc-name">{acc.name}</h3>
+                    <h3 className="acc-name">{accountGroup}</h3>
                   </div>
                   <div className="acc-actions">
                     <button
@@ -173,7 +171,7 @@ const Accounts = ({
                       type="button"
                       className="icon-btn danger"
                       onClick={() => {
-                        if (window.confirm(`Are you sure you want to delete "${acc.name}"?`)) {
+                        if (window.confirm(`Are you sure you want to delete this ${accountGroup} account?`)) {
                           onDeleteAccount(acc.id)
                         }
                       }}
@@ -212,17 +210,6 @@ const Accounts = ({
               </div>
 
               <form onSubmit={handleCreateAccount} className="modal-form">
-                <div className="form-group">
-                  <label>Account Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Cheque Account, Savings, Physical Wallet"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  />
-                </div>
-
                 <div className="form-row">
                   <div className="form-group">
                     <label>Account Type *</label>
@@ -277,16 +264,6 @@ const Accounts = ({
               </div>
 
               <form onSubmit={handleUpdateAccount} className="modal-form">
-                <div className="form-group">
-                  <label>Account Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingAccount.name}
-                    onChange={(e) => setEditingAccount({ ...editingAccount, name: e.target.value })}
-                  />
-                </div>
-
                 <div className="form-row">
                   <div className="form-group">
                     <label>Balance (R)</label>
