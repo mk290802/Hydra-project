@@ -3,7 +3,6 @@ import Navbar from './navbar'
 import {
   PlusCircle,
   Download,
-  Search,
   Edit2,
   Trash2,
   Check,
@@ -36,7 +35,6 @@ const Transactions = ({
   const [editingTx, setEditingTx] = useState(null)
 
   // Filters
-  const [searchTerm, setSearchTerm] = useState('')
   const [typeFilter, setTypeFilter] = useState('ALL')
   const [accountFilter, setAccountFilter] = useState('ALL')
   const [categoryFilter, setCategoryFilter] = useState('ALL')
@@ -64,11 +62,6 @@ const Transactions = ({
 
   // Filtered list
   const filteredTransactions = transactions.filter((tx) => {
-    const matchesSearch =
-      tx.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      tx.categoryName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      tx.accountName?.toLowerCase().includes(searchTerm.toLowerCase())
-
     const matchesType = typeFilter === 'ALL' || tx.type === typeFilter
     const txAccount = accounts.find(account => account.id === tx.accountId)
     const matchesAccount = accountFilter === 'ALL' || (
@@ -78,7 +71,7 @@ const Transactions = ({
     )
     const matchesCategory = categoryFilter === 'ALL' || tx.categoryId === categoryFilter
 
-    return matchesSearch && matchesType && matchesAccount && matchesCategory
+    return matchesType && matchesAccount && matchesCategory
   })
 
   // Calculations for filtered
@@ -248,23 +241,8 @@ const Transactions = ({
         </div>
       </div>
 
-      {/* Filters and Search Bar */}
+      {/* Transaction Filters */}
       <div className="filter-panel">
-        <div className="search-box">
-          <Search size={16} />
-          <input
-            type="text"
-            placeholder="Search description, category, account..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          {searchTerm && (
-            <button type="button" className="clear-btn" onClick={() => setSearchTerm('')}>
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
         <div className="filter-controls">
           <div className="filter-group">
             <label>Type:</label>
