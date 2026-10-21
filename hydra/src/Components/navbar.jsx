@@ -81,7 +81,6 @@ const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
                   e.target.src = defaultProfile
                 }}
               />
-              <span className="online-indicator" title="Active"></span>
             </div>
             <div className="user-info-text">
               <span className="user-name">{userName}</span>
