@@ -14,7 +14,7 @@ export async function apiRequest(endpoint, options = {}) {
     })
   } catch {
     throw new Error(
-      'Could not connect to the Hydra backend. Check that the backend is running.'
+      'Could not connect to the Hydra backend.'
     )
   }
 
