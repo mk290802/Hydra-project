@@ -240,7 +240,6 @@ const App = () => {
       {(nav === 'categories' || nav === 'addCategory') && (
         <AddCategory
           categories={categories}
-          transactions={transactions}
           profile={profile}
           onAddCategory={handleAddCategory}
           onUpdateCategory={handleUpdateCategory}

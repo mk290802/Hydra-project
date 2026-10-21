@@ -14,7 +14,6 @@ const COMMON_EMOJIS = ['🛒', '🎬', '🍻', '💡', '🚗', '🍽️', '🏠'
 const AddCategory = ({
   embedded = false,
   categories = [],
-  transactions = [],
   profile,
   onAddCategory,
   onUpdateCategory,
@@ -99,7 +98,6 @@ const AddCategory = ({
       {/* Categories Grid */}
       <div className="categories-grid">
         {filteredCategories.map((cat) => {
-          const usageCount = transactions.filter(t => t.categoryId === cat.id).length
           return (
             <div
               key={cat.id}
@@ -110,7 +108,6 @@ const AddCategory = ({
                 <span className="cat-emoji-badge">{cat.symbol}</span>
                 <div className="cat-card-titles">
                   <h3 className="cat-name">{cat.name}</h3>
-                  <span className="cat-usage-text">{usageCount} transactions</span>
                 </div>
                 <div className="cat-actions">
                   <button
@@ -138,7 +135,7 @@ const AddCategory = ({
 
               {cat.type === 'expenditure' && (
                 <div className="cat-budget-meta">
-                  <span className="budget-tag-label">Default Budget Target:</span>
+                  <span className="budget-tag-label">Budget:</span>
                   <span className="budget-tag-val">
                     {cat.defaultBudget > 0 ? `R${Number(cat.defaultBudget).toLocaleString('en-ZA')}` : 'Not set'}
                   </span>

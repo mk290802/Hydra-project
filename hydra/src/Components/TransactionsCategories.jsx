@@ -87,7 +87,6 @@ const TransactionsCategories = ({
           <AddCategory
             embedded={true}
             categories={categories}
-            transactions={transactions}
             profile={profile}
             onAddCategory={onAddCategory}
             onUpdateCategory={onUpdateCategory}
