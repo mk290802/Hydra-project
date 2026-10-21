@@ -55,16 +55,6 @@ const Transactions = ({
     description: '',
   })
 
-  const totalIncome = transactions
-    .filter(t => t.type === 'income')
-    .reduce((sum, t) => sum + Number(t.amount), 0)
-
-  const totalExpense = transactions
-    .filter(t => t.type === 'expenditure')
-    .reduce((sum, t) => sum + Number(t.amount), 0)
-
-  const totalAccountBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0)
-
   // Handle Create Transaction
   const handleCreate = (e) => {
     e.preventDefault()
@@ -220,24 +210,6 @@ const Transactions = ({
             <PlusCircle size={16} />
             <span>Add Transaction</span>
           </button>
-        </div>
-      </div>
-
-      {/* Ledger Summary Cards */}
-      <div className="stats-row mini">
-        <div className="stat-card">
-          <span className="stat-label">Income</span>
-          <span className="stat-value positive">R{totalAccountBalance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Expenditure</span>
-          <span className="stat-value negative">-R{totalExpense.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Net Movement</span>
-          <span className={`stat-value ${(totalIncome - totalExpense) >= 0 ? 'positive' : 'negative'}`}>
-            R{(totalIncome - totalExpense).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-          </span>
         </div>
       </div>
 
