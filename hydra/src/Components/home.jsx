@@ -36,19 +36,16 @@ const Home = ({
   profile,
   pageNav
 }) => {
-  // 1. Sum up all money that came in (income)
-  const totalIncome = transactions
-    .filter(t => t.type === 'income')
-    .reduce((sum, t) => sum + Number(t.amount), 0)
+  const currentBalance = budgets.reduce((totalRemaining, budget) => {
+    const spent = transactions
+      .filter(transaction => (
+        transaction.type === 'expenditure' &&
+        (transaction.categoryId === budget.categoryId || transaction.categoryName === budget.categoryName)
+      ))
+      .reduce((sum, transaction) => sum + Number(transaction.amount), 0)
 
-  // 2. Sum up all money that went out (expenses)
-  const totalSpent = transactions
-    .filter(t => t.type === 'expenditure')
-    .reduce((sum, t) => sum + Number(t.amount), 0)
-
-  // 3. Current balance: total positive account balances, or net income minus expenses cashflow
-  const totalAccountBalance = accounts.reduce((sum, a) => sum + Number(a.balance), 0)
-  const currentBalance = totalAccountBalance !== 0 ? totalAccountBalance : (totalIncome - totalSpent)
+    return totalRemaining + Number(budget.monthlyLimit) - spent
+  }, 0)
 
   const accountGroups = ['Bank', 'Cash', 'Savings']
     .map(type => {
