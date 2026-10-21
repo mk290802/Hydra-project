@@ -202,7 +202,9 @@ const Transactions = ({
                     <td className="font-semibold">{tx.description}</td>
                     <td>
                       <span className="category-pill">
-                        {tx.categoryName}
+                        {tx.categoryName && tx.categoryName !== 'Unassigned'
+                          ? tx.categoryName
+                          : 'Please add a category'}
                       </span>
                     </td>
                     <td className="text-muted">{tx.accountName}</td>
