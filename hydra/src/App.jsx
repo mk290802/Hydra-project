@@ -509,44 +509,130 @@ const App = () => {
     }
   }
 
+  
   // SAVINGS GOALS
-  // Goals are still held in React state because the backend does not
-  // currently have a goals table or API routes.
 
-  const handleAddGoal = (newGoal) => {
-    setGoals((previous) => [newGoal, ...previous])
+  const handleAddGoal = async (newGoal) => {
+    try {
+      setError('')
+
+      const savedGoal = await apiRequest('/goals', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: newGoal.id,
+          name: newGoal.name,
+          target_amount: Number(newGoal.targetAmount),
+          current_amount: Number(newGoal.currentAmount ?? 0),
+          target_date: newGoal.targetDate || null,
+          category: newGoal.category,
+          color: newGoal.color ?? null,
+        }),
+      })
+
+      setGoals((previous) => [
+        {
+          id: savedGoal.id,
+          name: savedGoal.name,
+          targetAmount: Number(savedGoal.target_amount),
+          currentAmount: Number(savedGoal.current_amount),
+          targetDate: savedGoal.target_date
+            ? String(savedGoal.target_date).slice(0, 10)
+            : '',
+          category: savedGoal.category,
+          color: savedGoal.color ?? undefined,
+        },
+        ...previous,
+      ])
+    } catch (err) {
+      setError(err.message || 'Could not save savings goal.')
+    }
   }
 
-  const handleUpdateGoal = (updatedGoal) => {
-    setGoals((previous) =>
-      previous.map((goal) =>
-        goal.id === updatedGoal.id ? updatedGoal : goal
+  const handleUpdateGoal = async (updatedGoal) => {
+    try {
+      setError('')
+
+      const savedGoal = await apiRequest(
+        `/goals/${encodeURIComponent(updatedGoal.id)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            name: updatedGoal.name,
+            target_amount: Number(updatedGoal.targetAmount),
+            current_amount: Number(updatedGoal.currentAmount),
+          }),
+        }
       )
-    )
+
+      setGoals((previous) =>
+        previous.map((goal) =>
+          goal.id === savedGoal.id
+            ? {
+                ...goal,
+                name: savedGoal.name,
+                targetAmount: Number(savedGoal.target_amount),
+                currentAmount: Number(savedGoal.current_amount),
+              }
+            : goal
+        )
+      )
+    } catch (err) {
+      setError(err.message || 'Could not update savings goal.')
+    }
   }
 
-  const handleDeleteGoal = (goalId) => {
-    setGoals((previous) =>
-      previous.filter((goal) => goal.id !== goalId)
-    )
+  const handleDeleteGoal = async (goalId) => {
+    try {
+      setError('')
+
+      await apiRequest(`/goals/${encodeURIComponent(goalId)}`, {
+        method: 'DELETE',
+      })
+
+      setGoals((previous) =>
+        previous.filter((goal) => goal.id !== goalId)
+      )
+    } catch (err) {
+      setError(err.message || 'Could not delete savings goal.')
+    }
   }
 
-  const handleContributeGoal = (goalId, amount) => {
+  const handleContributeGoal = async (goalId, amount) => {
     const numberAmount = Number(amount)
-    if (numberAmount <= 0) return
+    if (!Number.isFinite(numberAmount) || numberAmount <= 0) return
 
-    setGoals((previous) =>
-      previous.map((goal) =>
-        goal.id === goalId
-          ? {
-              ...goal,
-              currentAmount:
-                Number(goal.currentAmount ?? 0) + numberAmount,
-            }
-          : goal
+    const goal = goals.find((item) => item.id === goalId)
+    if (!goal) return
+
+    try {
+      setError('')
+
+      const savedGoal = await apiRequest(
+        `/goals/${encodeURIComponent(goalId)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            current_amount:
+              Number(goal.currentAmount ?? 0) + numberAmount,
+          }),
+        }
       )
-    )
+
+      setGoals((previous) =>
+        previous.map((item) =>
+          item.id === goalId
+            ? {
+                ...item,
+                currentAmount: Number(savedGoal.current_amount),
+              }
+            : item
+        )
+      )
+    } catch (err) {
+      setError(err.message || 'Could not record savings contribution.')
+    }
   }
+
 
   const handleDeleteProfile = () => {
     setProfile({ name: '', photoUrl: '' })
