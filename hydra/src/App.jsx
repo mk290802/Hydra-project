@@ -137,9 +137,12 @@ const handleContinueFromWelcome = (name) => {
 }
 
 
-  const handleUpdateProfile = (updatedProfile) => {
-    setProfile(updatedProfile)
-  }
+  
+const handleUpdateProfile = (updatedProfile) => {
+  setProfile(updatedProfile)
+  localStorage.setItem('hydra_profile', JSON.stringify(updatedProfile))
+}
+
 
   // ACCOUNTS
 
