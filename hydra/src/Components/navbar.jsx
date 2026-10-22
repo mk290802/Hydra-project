@@ -1,7 +1,5 @@
-
 import { NavLink, useNavigate } from 'react-router'
 import logo from '../images/logo.png'
-import defaultProfile from '../images/Default profile.png'
 import {
   LayoutDashboard,
   Wallet,
@@ -9,11 +7,11 @@ import {
   BarChart3,
   ReceiptText,
   Tags,
-  Target
+  Target,
+  User
 } from 'lucide-react'
 
 const Navbar = ({ profile }) => {
-  const userPhoto = profile?.photoUrl || defaultProfile
   const userName = profile?.name || 'User'
   const navigate = useNavigate()
 
@@ -69,15 +67,17 @@ const Navbar = ({ profile }) => {
             title="Open Photo ID & Profile"
           >
             <div className="avatar-frame">
-              <img
-                src={userPhoto}
-                alt="Photo ID"
-                className="user-avatar-img"
-                onError={(e) => {
-                  e.currentTarget.onerror = null
-                  e.currentTarget.src = defaultProfile
-                }}
-              />
+              {profile?.photoUrl ? (
+                <img
+                  src={profile.photoUrl}
+                  alt="Photo ID"
+                  className="user-avatar-img"
+                />
+              ) : (
+                <div className="user-avatar-img user-avatar-icon">
+                  <User size={18} />
+                </div>
+              )}
             </div>
             <div className="user-info-text">
               <span className="user-name">{userName}</span>

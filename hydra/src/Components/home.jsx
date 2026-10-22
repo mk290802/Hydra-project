@@ -1,11 +1,11 @@
-import defaultProfile from '../images/Default profile.png'
 import {
   ArrowUpRight,
   ArrowDownLeft,
   ArrowRightLeft,
   PlusCircle,
   ReceiptText,
-  ChevronRight
+  ChevronRight,
+  User
 } from 'lucide-react'
 
 const Home = ({
@@ -25,8 +25,6 @@ const Home = ({
   // Get the 5 most recent transactions to show in the quick widget
   const recentTransactions = transactions.slice(0, 5)
 
-  const currentDisplayPhoto = profile?.photoUrl || defaultProfile
-
   return (
     <div className="hydra-page-container">
       <div className="hydra-content-wrapper">
@@ -39,15 +37,17 @@ const Home = ({
               role="button"
               tabIndex={0}
             >
-              <img
-                src={currentDisplayPhoto}
-                alt="Profile"
-                className="banner-avatar-img"
-                onError={(e) => {
-                  e.target.onerror = null
-                  e.target.src = defaultProfile
-                }}
-              />
+              {profile?.photoUrl ? (
+                <img
+                  src={profile.photoUrl}
+                  alt="Profile"
+                  className="banner-avatar-img"
+                />
+              ) : (
+                <div className="banner-avatar-img banner-avatar-icon">
+                  <User size={30} />
+                </div>
+              )}
             </div>
             <div>
               <span className="banner-greeting">WELCOME BACK,</span>

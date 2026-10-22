@@ -1,5 +1,4 @@
 import { useState, useRef } from 'react'
-import defaultProfile from '../images/Default profile.png'
 import {
   Camera,
   RotateCcw,
@@ -44,7 +43,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
     }
   }
 
-  // Reset back to original photo
+  // Reset back to default icon
   const handleResetPhoto = () => {
     const updated = { ...formData, photoUrl: '' }
     setFormData(updated)
@@ -65,12 +64,8 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
     setTimeout(() => setSaveSuccess(false), 3000)
   }
 
-  const currentDisplayPhoto = formData.photoUrl || defaultProfile
-
   return (
     <div className="hydra-page-container">
-      
-
       <div className="hydra-content-wrapper">
         {/* Page Header */}
         <div className="page-header-row">
@@ -102,15 +97,17 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
           {/* Avatar / Photo Management */}
           <div className="profile-photo-column">
             <div className="profile-avatar-wrapper">
-              <img
-                src={currentDisplayPhoto}
-                alt={formData.name}
-                className="profile-avatar-img"
-                onError={(e) => {
-                  e.target.onerror = null
-                  e.target.src = defaultProfile
-                }}
-              />
+              {formData.photoUrl ? (
+                <img
+                  src={formData.photoUrl}
+                  alt={formData.name}
+                  className="profile-avatar-img"
+                />
+              ) : (
+                <div className="profile-avatar-img profile-avatar-icon">
+                  <User size={48} />
+                </div>
+              )}
             </div>
 
             <div className="photo-controls photo-controls-centered">
@@ -134,7 +131,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                   type="button"
                   className="photo-action-btn reset"
                   onClick={handleResetPhoto}
-                  title="Reset to default photo"
+                  title="Reset photo"
                 >
                   <RotateCcw size={13} />
                 </button>
@@ -143,7 +140,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
 
             <p className="photo-help-text">
               <Camera size={14} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
-              Upload a photo under 2MB, or reset to restore the default.
+              Upload a photo under 2MB, or reset to use the default icon.
             </p>
           </div>
 
