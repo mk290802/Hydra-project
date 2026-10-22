@@ -735,7 +735,7 @@ const handleDeleteProfile = async () => {
     <Routes>
       <Route
         element={
-          <AppLayout
+          <HydraLayout
             profile={profile}
             error={error}
             setError={setError}
