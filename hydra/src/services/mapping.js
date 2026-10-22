@@ -1,13 +1,17 @@
 
+
 export const toFrontendCategory = (category) => ({
   ...category,
   id: String(category.id),
   name: category.name,
+  symbol: category.symbol || '🏷️',
+  color: category.color || '#3b82f6',
   budget: Number(category.budget ?? 0),
   spent: Number(category.spent ?? 0),
   defaultBudget: Number(category.budget ?? 0),
-  type: 'expenditure',
+  type: category.type || 'expenditure',
 })
+
 
 export const toFrontendAccount = (account) => ({
   ...account,
