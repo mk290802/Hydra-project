@@ -112,13 +112,19 @@ const App = () => {
       cancelled = true
     }
   }, [])
-  
+
+//saving user name and profile after reload(existing user )
 const handleContinueFromWelcome = (name) => {
-  setProfile((previous) => ({ ...previous, name }))
+  const updatedProfile = { ...profile, name }
+
+  setProfile(updatedProfile)
+  localStorage.setItem('hydra_profile', JSON.stringify(updatedProfile))
   localStorage.setItem('hydra_onboarded', 'true')
+
   setHasCompletedSetup(true)
   pageNav('home')
 }
+
 
   const handleUpdateProfile = (updatedProfile) => {
     setProfile(updatedProfile)
