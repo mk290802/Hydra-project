@@ -18,7 +18,7 @@ const Navbar = ({ profile }) => {
   const navigate = useNavigate()
 
   const navItems = [
-    { key: 'home', label: 'Dashboard', path: '/', icon: LayoutDashboard },
+    { key: 'home', label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { key: 'accounts', label: 'Accounts', path: '/accounts', icon: Wallet },
     { key: 'budgets', label: 'Budgets', path: '/budgets', icon: PieChart },
     { key: 'transactions', label: 'Transactions', path: '/transactions', icon: ReceiptText },
@@ -32,7 +32,7 @@ const Navbar = ({ profile }) => {
       <div className="hydra-navbar">
         <div
           className="hydra-brand"
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/dashboard')}
           role="button"
           tabIndex={0}
           title="Hydra Budgeting - Dashboard"
@@ -48,7 +48,7 @@ const Navbar = ({ profile }) => {
               <NavLink
                 key={item.key}
                 to={item.path}
-                end={item.path === '/'}
+                end={item.path === '/dashboard'}
                 className={({ isActive }) =>
                   `hydra-nav-btn ${isActive ? 'active' : ''}`
                 }

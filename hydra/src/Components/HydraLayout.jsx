@@ -6,6 +6,7 @@ const HydraLayout = ({ profile, error, setError }) => {
   const location = useLocation()
 
   const currentNav =
+    location.pathname === '/dashboard' ? 'home' :
     location.pathname === '/' ? 'home' :
     location.pathname.startsWith('/accounts') ? 'accounts' :
     location.pathname.startsWith('/budgets') ? 'budgets' :

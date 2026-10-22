@@ -32,7 +32,8 @@ const App = () => {
 
 const pageNav = (page) => {
   const routes = {
-    home: '/',
+    home: '/dashboard',
+    dashboard: '/dashboard',
     accounts: '/accounts',
     budgets: '/budgets',
     explore: '/budgets',
@@ -791,7 +792,12 @@ const handleDeleteProfile = async () => {
         }
       >
         <Route
-          path="/"
+          index
+          element={<Navigate to="/dashboard" replace />}
+        />
+
+        <Route
+          path="/dashboard"
           element={
             <Home
               accounts={accounts}
