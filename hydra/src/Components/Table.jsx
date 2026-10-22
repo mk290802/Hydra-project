@@ -103,10 +103,7 @@ const BudgetTable = ({
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
           <div>
-            <h1 className="hydra-page-title">Budgets & Limits</h1>
-            <p className="hydra-page-subtitle">
-              Planned limits vs actual spending per category 
-            </p>
+            <h1 className="hydra-page-title">Manage Budgets</h1>
           </div>
           <div className="header-actions">
             <button
@@ -141,8 +138,8 @@ const BudgetTable = ({
             <thead>
               <tr>
                 <th>Category</th>
-                <th style={{ textAlign: 'right' }}>Planned Limit</th>
-                <th style={{ textAlign: 'right' }}>Actual Spent</th>
+                <th style={{ textAlign: 'right' }}>My Budget</th>
+                <th style={{ textAlign: 'right' }}>Money Spent</th>
                 <th style={{ textAlign: 'right' }}>Remaining</th>
                 <th style={{ textAlign: 'center' }}>Actions</th>
               </tr>
