@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Navbar from './navbar'
+
 import {
   Wallet,
   PlusCircle,
@@ -105,7 +105,7 @@ const Accounts = ({
 
   return (
     <div className="hydra-page-container">
-      <Navbar pageNav={pageNav} currentNav="accounts" profile={profile} />
+  
 
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
