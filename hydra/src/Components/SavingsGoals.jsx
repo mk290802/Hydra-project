@@ -141,7 +141,6 @@ const SavingsGoals = ({
                 <div className="goal-card-header">
                   <div>
                     <h3 className="goal-title">{g.name}</h3>
-                    <span className="goal-cat-badge">{g.category}</span>
                   </div>
                   <div className="goal-actions">
                     <button
@@ -203,7 +202,7 @@ const SavingsGoals = ({
                     }}
                     title="Record money I saved in real life"
                   >
-                    <TrendingUp size={14} /> Log Savings
+                    <TrendingUp size={14} /> Add Savings
                   </button>
                 </div>
               </div>
