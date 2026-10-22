@@ -37,7 +37,7 @@ const App = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Load data from the backend when Hydra starts.
+  // Loading data from the backend when Hydra starts.
   useEffect(() => {
     let cancelled = false
 
@@ -51,11 +51,13 @@ const App = () => {
           accountsData,
           transactionsData,
           budgetsData,
+          goalsData,
         ] = await Promise.all([
           apiRequest('/categories'),
           apiRequest('/accounts'),
           apiRequest('/transactions'),
           apiRequest('/budgets'),
+          apiRequest('/goals')
         ])
 
         if (cancelled) return
@@ -79,6 +81,20 @@ const App = () => {
           (Array.isArray(budgetsData) ? budgetsData : [])
             .map(toFrontendBudget)
         )
+
+        setGoals(
+  (Array.isArray(goalsData) ? goalsData : []).map((goal) => ({
+    id: goal.id,
+    name: goal.name,
+    targetAmount: Number(goal.target_amount),
+    currentAmount: Number(goal.current_amount),
+    targetDate: goal.target_date
+      ? String(goal.target_date).slice(0, 10)
+      : '',
+    category: goal.category,
+    color: goal.color ?? undefined,
+  }))
+)
       } catch (err) {
         if (!cancelled) {
           setError(err.message || 'Could not load Hydra data.')
