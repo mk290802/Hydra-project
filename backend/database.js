@@ -68,7 +68,7 @@ async function createTables() {
     ALTER TABLE transactions
     ADD COLUMN IF NOT EXISTS account_id INTEGER REFERENCES accounts(id);
   `)
-}
+
 
 // Create a savings goals table
 await db.exec(`
@@ -82,5 +82,6 @@ await db.exec(`
     color TEXT NOT NULL DEFAULT '#3b82f6'
   );
 `)
+}
 
 module.exports = { db, createTables }
