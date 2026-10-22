@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router'
+import HydraLayout from './Components/HydraLayout'
 import Home from './Components/home'
 import Accounts from './Components/Accounts'
 import BudgetTable from './Components/Table'
@@ -725,113 +726,146 @@ const handleDeleteProfile = async () => {
     )
   }
 
+  
   if (!hasCompletedSetup) {
     return <Welcoming onContinue={handleContinueFromWelcome} />
   }
 
   return (
-    <div className="hydra-app">
-      {error && (
-        <div role="alert" className="error-message">
-          {error}
-          <button onClick={() => setError('')}>Dismiss</button>
-        </div>
-      )}
-
-      {nav === 'home' && (
-        <Home
-          accounts={accounts}
-          transactions={transactions}
-          budgets={budgets}
-          goals={goals}
-          profile={profile}
-          pageNav={pageNav}
+    <Routes>
+      <Route
+        element={
+          <AppLayout
+            profile={profile}
+            error={error}
+            setError={setError}
+          />
+        }
+      >
+        <Route
+          path="/"
+          element={
+            <Home
+              accounts={accounts}
+              transactions={transactions}
+              budgets={budgets}
+              goals={goals}
+              profile={profile}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
 
-      {nav === 'accounts' && (
-        <Accounts
-          accounts={accounts}
-          transactions={transactions}
-          profile={profile}
-          onAddAccount={handleAddAccount}
-          onUpdateAccount={handleUpdateAccount}
-          onDeleteAccount={handleDeleteAccount}
-          pageNav={pageNav}
+        <Route
+          path="/accounts"
+          element={
+            <Accounts
+              accounts={accounts}
+              transactions={transactions}
+              profile={profile}
+              onAddAccount={handleAddAccount}
+              onUpdateAccount={handleUpdateAccount}
+              onDeleteAccount={handleDeleteAccount}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
 
-      {(nav === 'budgets' || nav === 'explore') && (
-        <BudgetTable
-          budgets={budgets}
-          categories={categories}
-          transactions={transactions}
-          profile={profile}
-          onAddBudget={handleAddBudget}
-          onUpdateBudget={handleUpdateBudget}
-          onDeleteBudget={handleDeleteBudget}
-          pageNav={pageNav}
+        <Route
+          path="/budgets"
+          element={
+            <BudgetTable
+              budgets={budgets}
+              categories={categories}
+              transactions={transactions}
+              profile={profile}
+              onAddBudget={handleAddBudget}
+              onUpdateBudget={handleUpdateBudget}
+              onDeleteBudget={handleDeleteBudget}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
 
-      {nav === 'transactions' && (
-        <TransactionsCategories
-          initialTab="transactions"
-          transactions={transactions}
-          accounts={accounts}
-          categories={categories}
-          profile={profile}
-          onAddTransaction={handleAddTransaction}
-          onUpdateTransaction={handleUpdateTransaction}
-          onDeleteTransaction={handleDeleteTransaction}
-          onAddCategory={handleAddCategory}
-          onUpdateCategory={handleUpdateCategory}
-          onDeleteCategory={handleDeleteCategory}
-          pageNav={pageNav}
+        <Route
+          path="/transactions"
+          element={
+            <TransactionsCategories
+              initialTab="transactions"
+              transactions={transactions}
+              accounts={accounts}
+              categories={categories}
+              profile={profile}
+              onAddTransaction={handleAddTransaction}
+              onUpdateTransaction={handleUpdateTransaction}
+              onDeleteTransaction={handleDeleteTransaction}
+              onAddCategory={handleAddCategory}
+              onUpdateCategory={handleUpdateCategory}
+              onDeleteCategory={handleDeleteCategory}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
 
-      {(nav === 'categories' || nav === 'addCategory') && (
-        <AddCategory
-          categories={categories}
-          profile={profile}
-          onAddCategory={handleAddCategory}
-          onUpdateCategory={handleUpdateCategory}
-          onDeleteCategory={handleDeleteCategory}
-          pageNav={pageNav}
+        <Route
+          path="/categories"
+          element={
+            <AddCategory
+              categories={categories}
+              profile={profile}
+              onAddCategory={handleAddCategory}
+              onUpdateCategory={handleUpdateCategory}
+              onDeleteCategory={handleDeleteCategory}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
 
-      {(nav === 'reports' || nav === 'category') && (
-        <Bargraph
-          transactions={transactions}
-          profile={profile}
-          pageNav={pageNav}
+        <Route
+          path="/analytics"
+          element={
+            <Bargraph
+              transactions={transactions}
+              profile={profile}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
 
-      {nav === 'goals' && (
-        <SavingsGoals
-          goals={goals}
-          profile={profile}
-          onAddGoal={handleAddGoal}
-          onUpdateGoal={handleUpdateGoal}
-          onDeleteGoal={handleDeleteGoal}
-          onContributeGoal={handleContributeGoal}
-          pageNav={pageNav}
+        <Route
+          path="/goals"
+          element={
+            <SavingsGoals
+              goals={goals}
+              profile={profile}
+              onAddGoal={handleAddGoal}
+              onUpdateGoal={handleUpdateGoal}
+              onDeleteGoal={handleDeleteGoal}
+              onContributeGoal={handleContributeGoal}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
 
-      {nav === 'profile' && (
-        <Profile
-          profile={profile}
-          onUpdateProfile={handleUpdateProfile}
-          onDeleteProfile={handleDeleteProfile}
-          pageNav={pageNav}
+        <Route
+          path="/profile"
+          element={
+            <Profile
+              profile={profile}
+              onUpdateProfile={handleUpdateProfile}
+              onDeleteProfile={handleDeleteProfile}
+              pageNav={pageNav}
+            />
+          }
         />
-      )}
-    </div>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
+
+
+
 
 export default App
