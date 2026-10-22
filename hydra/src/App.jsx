@@ -467,6 +467,14 @@ const handleUpdateProfile = (updatedProfile) => {
         previous.filter((category) => category.id !== String(categoryId))
       )
 
+      setTransactions((previous) =>
+        previous.map((transaction) =>
+          transaction.categoryId === String(categoryId)
+            ? { ...transaction, categoryId: '', categoryName: '' }
+            : transaction
+        )
+      )
+
       setBudgets((previous) =>
         previous.filter(
           (budget) => budget.categoryId !== String(categoryId)

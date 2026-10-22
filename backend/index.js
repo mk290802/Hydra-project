@@ -216,6 +216,47 @@ app.put('/api/categories/:id', async (req, res) => {
   }
 })
 
+// Delete a category while preserving its transaction history.
+app.delete('/api/categories/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+
+    if (!validId(id)) {
+      return res.status(400).json({ error: 'Invalid category ID' })
+    }
+
+    await db.exec('BEGIN')
+
+    await db.query(
+      'UPDATE transactions SET category_id = NULL WHERE category_id = $1',
+      [id]
+    )
+    await db.query('DELETE FROM budgets WHERE category_id = $1', [id])
+
+    const result = await db.query(
+      'DELETE FROM categories WHERE id = $1 RETURNING id',
+      [id]
+    )
+
+    await db.exec('COMMIT')
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Category not found' })
+    }
+
+    res.status(204).end()
+  } catch (error) {
+    try {
+      await db.exec('ROLLBACK')
+    } catch (rollbackError) {
+      console.error('Unable to roll back category deletion:', rollbackError)
+    }
+
+    console.error(error)
+    res.status(500).json({ error: 'Unable to delete category' })
+  }
+})
+
 // Get transactions belonging to a  specific category
 app.get('/api/categories/:id/transactions', async (req, res) => {
   try {
