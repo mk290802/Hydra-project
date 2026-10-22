@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import {
-  PlusCircle,
   Edit2,
   Trash2,
   Check,
@@ -18,37 +17,37 @@ const BudgetTable = ({
   onUpdateBudget,
   onDeleteBudget,
 }) => {
-  // Modal states for adding and editing category budgets
-  const [showAddModal, setShowAddModal] = useState(false)
+  // Modal state for editing category budgets
   const [editingBudget, setEditingBudget] = useState(null)
 
-  // Add budget state
-  const availableCategories = categories.filter(
-    c => c.type === 'expenditure' && !budgets.some(b => b.categoryId === c.id)
-  )
+  // All expenditure categories drive the table rows.
+  // A row exists for every expenditure category, whether a budget is set or not.
+  const expenditureCategories = categories.filter(c => c.type === 'expenditure')
 
-  const [formData, setFormData] = useState({
-    categoryId: availableCategories[0]?.id || categories.find(c => c.type === 'expenditure')?.id || '',
-    monthlyLimit: '',
-    period: 'Monthly',
-  })
+  const budgetRows = expenditureCategories.map((category) => {
+    // Find an existing budget for this category (match by name)
+    const budget = budgets.find(
+      b => b.categoryId === category.id || b.categoryName === category.name
+    )
 
-  // Calculate actual spending per category from transactions
-  const budgetRows = budgets.map((b) => {
-    const category = categories.find(c => c.id === b.categoryId)
     const actualSpent = transactions
-      .filter(t => t.type === 'expenditure' && (t.categoryId === b.categoryId || t.categoryName === b.categoryName))
+      .filter(t => t.type === 'expenditure' && (t.categoryId === category.id || t.categoryName === category.name))
       .reduce((sum, t) => sum + Number(t.amount), 0)
 
-    const planned = Number(b.monthlyLimit)
+    const planned = budget ? Number(budget.monthlyLimit) : 0
     const remaining = planned - actualSpent
     const percent = planned > 0 ? Math.round((actualSpent / planned) * 100) : 0
-    const isOver = remaining < 0
+    const isOver = planned > 0 && remaining < 0
 
     return {
-      ...b,
-      symbol: category?.symbol || '🏷️',
-      categoryName: category?.name || b.categoryName,
+      // If no budget exists yet, keep a null id so we know it's unset
+      id: budget?.id || `unset-${category.id}`,
+      categoryId: category.id,
+      categoryName: category.name,
+      symbol: category.symbol || '🏷️',
+      monthlyLimit: planned,
+      period: budget?.period || 'Monthly',
+      hasBudget: Boolean(budget),
       planned,
       actualSpent,
       remaining,
@@ -61,59 +60,37 @@ const BudgetTable = ({
   const totalSpent = budgetRows.reduce((sum, r) => sum + r.actualSpent, 0)
   const totalRemaining = totalPlanned - totalSpent
 
-  // Handle Add Budget
-  const handleAdd = (e) => {
-    e.preventDefault()
-    if (!formData.categoryId || !formData.monthlyLimit) return
-
-    const category = categories.find(c => c.id === formData.categoryId)
-    const newBudget = {
-      id: `bud-${Date.now()}`,
-      categoryId: formData.categoryId,
-      categoryName: category ? category.name : 'Custom',
-      monthlyLimit: Number(formData.monthlyLimit),
-      period: formData.period || 'Monthly',
-    }
-
-    onAddBudget(newBudget)
-    setShowAddModal(false)
-    setFormData({
-      categoryId: availableCategories.find(c => c.id !== formData.categoryId)?.id || categories.find(c => c.type === 'expenditure')?.id || '',
-      monthlyLimit: '',
-      period: 'Monthly',
-    })
-  }
-
-  // Handle Edit Budget
+  // Handle Edit Budget (also used to set an initial budget for an unset row)
   const handleUpdate = (e) => {
     e.preventDefault()
     if (!editingBudget) return
 
-    onUpdateBudget({
-      ...editingBudget,
-      monthlyLimit: Number(editingBudget.monthlyLimit),
-    })
+    const isExisting = budgets.some(b => b.id === editingBudget.id)
+
+    if (isExisting) {
+      onUpdateBudget({
+        ...editingBudget,
+        monthlyLimit: Number(editingBudget.monthlyLimit),
+      })
+    } else {
+      // Create a new budget for a category that didn't have one
+      onAddBudget({
+        id: `bud-${Date.now()}`,
+        categoryId: editingBudget.categoryId,
+        categoryName: editingBudget.categoryName,
+        monthlyLimit: Number(editingBudget.monthlyLimit),
+        period: editingBudget.period || 'Monthly',
+      })
+    }
     setEditingBudget(null)
   }
 
   return (
     <div className="hydra-page-container">
-     
-
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
           <div>
             <h1 className="hydra-page-title">Manage Budgets</h1>
-          </div>
-          <div className="header-actions">
-            <button
-              type="button"
-              className="hydra-btn hydra-btn-primary"
-              onClick={() => setShowAddModal(true)}
-            >
-              <PlusCircle size={16} />
-              <span>Set Category Budget</span>
-            </button>
           </div>
         </div>
 
@@ -148,7 +125,7 @@ const BudgetTable = ({
               {budgetRows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="empty-table-cell">
-                    No category budgets defined yet. Click "Set Category Budget" to create your first limit.
+                    No expenditure categories defined yet. Add categories to see them here.
                   </td>
                 </tr>
               ) : (
@@ -160,35 +137,43 @@ const BudgetTable = ({
                         {item.categoryName}
                       </td>
                       <td style={{ textAlign: 'right' }} className="mono">
-                        R{item.planned.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                        {item.hasBudget
+                          ? `R${item.planned.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}`
+                          : <span className="text-muted">Not set</span>}
                       </td>
                       <td style={{ textAlign: 'right' }} className="mono text-muted">
                         R{item.actualSpent.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
                       </td>
                       <td
                         style={{ textAlign: 'right' }}
-                        className={`mono font-semibold ${item.isOver ? 'negative' : 'positive'}`}
+                        className={`mono font-semibold ${
+                          !item.hasBudget ? '' : item.isOver ? 'negative' : 'positive'
+                        }`}
                       >
-                        R{item.remaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+                        {item.hasBudget
+                          ? `R${item.remaining.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}`
+                          : <span className="text-muted">—</span>}
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <div className="table-actions">
                           <button
                             type="button"
                             className="icon-btn"
-                            title="Edit Budget"
+                            title={item.hasBudget ? 'Edit Budget' : 'Set Budget'}
                             onClick={() => setEditingBudget(item)}
                           >
                             <Edit2 size={14} />
                           </button>
-                          <button
-                            type="button"
-                            className="icon-btn danger"
-                            title="Delete Budget"
-                            onClick={() => onDeleteBudget(item.id)}
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          {item.hasBudget && (
+                            <button
+                              type="button"
+                              className="icon-btn danger"
+                              title="Delete Budget"
+                              onClick={() => onDeleteBudget(item.id)}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -199,84 +184,16 @@ const BudgetTable = ({
           </table>
         </div>
 
-        {/* SET BUDGET MODAL */}
-        {showAddModal && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h3>Set Monthly Category Budget</h3>
-                <button type="button" className="close-btn" onClick={() => setShowAddModal(false)}>
-                  <X size={18} />
-                </button>
-              </div>
-
-              <form onSubmit={handleAdd} className="modal-form">
-                <div className="form-group">
-                  <label>Select Category *</label>
-                  <select
-                    value={formData.categoryId}
-                    onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                  >
-                    {categories.filter(c => c.type === 'expenditure').length === 0 ? (
-                      <option value="">No expenditure categories found</option>
-                    ) : (
-                      categories
-                        .filter(c => c.type === 'expenditure')
-                        .map(c => (
-                          <option key={c.id} value={c.id}>
-                            {c.symbol} {c.name}
-                          </option>
-                        ))
-                    )}
-                  </select>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Monthly Spending Limit (R) *</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      required
-                      min="1"
-                      placeholder="e.g. 3500.00"
-                      value={formData.monthlyLimit}
-                      onChange={(e) => setFormData({ ...formData, monthlyLimit: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Budget Period</label>
-                    <select
-                      value={formData.period}
-                      onChange={(e) => setFormData({ ...formData, period: e.target.value })}
-                    >
-                      <option value="Monthly">Monthly</option>
-                      <option value="Weekly">Weekly</option>
-                      <option value="Annual">Annual</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="modal-actions">
-                  <button type="submit" className="hydra-btn hydra-btn-primary">
-                    <Check size={16} /> Save Budget Limit
-                  </button>
-                  <button type="button" className="hydra-btn hydra-btn-secondary" onClick={() => setShowAddModal(false)}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {/* EDIT BUDGET MODAL */}
+        {/* EDIT / SET BUDGET MODAL */}
         {editingBudget && (
           <div className="modal-overlay">
             <div className="modal-content">
               <div className="modal-header">
-                <h3>Edit Budget: {editingBudget.categoryName}</h3>
+                <h3>
+                  {budgets.some(b => b.id === editingBudget.id)
+                    ? `Edit Budget: ${editingBudget.categoryName}`
+                    : `Set Budget: ${editingBudget.categoryName}`}
+                </h3>
                 <button type="button" className="close-btn" onClick={() => setEditingBudget(null)}>
                   <X size={18} />
                 </button>
@@ -290,14 +207,29 @@ const BudgetTable = ({
                     step="0.01"
                     required
                     min="1"
-                    value={editingBudget.monthlyLimit}
+                    value={editingBudget.monthlyLimit || ''}
                     onChange={(e) => setEditingBudget({ ...editingBudget, monthlyLimit: e.target.value })}
                   />
                 </div>
 
+                {!budgets.some(b => b.id === editingBudget.id) && (
+                  <div className="form-group">
+                    <label>Budget Period</label>
+                    <select
+                      value={editingBudget.period || 'Monthly'}
+                      onChange={(e) => setEditingBudget({ ...editingBudget, period: e.target.value })}
+                    >
+                      <option value="Monthly">Monthly</option>
+                      <option value="Weekly">Weekly</option>
+                      <option value="Annual">Annual</option>
+                    </select>
+                  </div>
+                )}
+
                 <div className="modal-actions">
                   <button type="submit" className="hydra-btn hydra-btn-primary">
-                    <Check size={16} /> Update Budget
+                    <Check size={16} />
+                    {budgets.some(b => b.id === editingBudget.id) ? 'Update Budget' : 'Save Budget'}
                   </button>
                   <button type="button" className="hydra-btn hydra-btn-secondary" onClick={() => setEditingBudget(null)}>
                     Cancel
