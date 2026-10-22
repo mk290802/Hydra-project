@@ -204,11 +204,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                   <button
                     type="button"
                     className="hydra-btn hydra-btn-danger-outline"
-                    onClick={() => {
-                      if (window.confirm('Are you sure you want to delete your account? This will clear your profile and personal budgeting records.')) {
-                        onDeleteProfile()
-                      }
-                    }}
+                    onClick={onDeleteProfile}
                   >
                     <Trash2 size={15} /> Delete Account
                   </button>

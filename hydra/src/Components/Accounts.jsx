@@ -170,15 +170,7 @@ const Accounts = ({
               type="button"
               className="icon-btn danger"
               title="Delete account"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    `Are you sure you want to delete this ${account.type} account?`
-                  )
-                ) {
-                  onDeleteAccount(account.id)
-                }
-              }}
+              onClick={() => onDeleteAccount(account.id)}
             >
               <Trash2 size={15} />
             </button>

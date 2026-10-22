@@ -188,11 +188,7 @@ const BudgetTable = ({
                             type="button"
                             className="icon-btn danger"
                             title="Delete Budget"
-                            onClick={() => {
-                              if (window.confirm(`Delete budget for "${item.categoryName}"?`)) {
-                                onDeleteBudget(item.id)
-                              }
-                            }}
+                            onClick={() => onDeleteBudget(item.id)}
                           >
                             <Trash2 size={14} />
                           </button>

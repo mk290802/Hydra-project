@@ -158,11 +158,7 @@ const SavingsGoals = ({
                       type="button"
                       className="icon-btn danger"
                       title="Delete Goal"
-                      onClick={() => {
-                        if (window.confirm(`Delete goal "${g.name}"?`)) {
-                          onDeleteGoal(g.id)
-                        }
-                      }}
+                      onClick={() => onDeleteGoal(g.id)}
                     >
                       <Trash2 size={14} />
                     </button>

@@ -23,7 +23,7 @@ const Navbar = ({ profile }) => {
     { key: 'budgets', label: 'Budgets', path: '/budgets', icon: PieChart },
     { key: 'transactions', label: 'Transactions', path: '/transactions', icon: ReceiptText },
     { key: 'categories', label: 'Categories', path: '/categories', icon: Tags },
-    { key: 'reports', label: 'Analytics', path: '/reports', icon: BarChart3 },
+    { key: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChart3 },
     { key: 'goals', label: 'Goals', path: '/goals', icon: Target },
   ]
 

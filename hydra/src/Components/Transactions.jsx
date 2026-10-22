@@ -238,11 +238,7 @@ const Transactions = ({
                           type="button"
                           className="icon-btn danger"
                           title="Delete Transaction"
-                          onClick={() => {
-                            if (window.confirm(`Delete transaction "${tx.description}"?`)) {
-                              onDeleteTransaction(tx.id)
-                            }
-                          }}
+                          onClick={() => onDeleteTransaction(tx.id)}
                         >
                           <Trash2 size={14} />
                         </button>

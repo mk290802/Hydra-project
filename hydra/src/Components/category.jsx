@@ -112,11 +112,7 @@ const AddCategory = ({
                     type="button"
                     className="icon-btn danger"
                     title="Delete Category"
-                    onClick={() => {
-                      if (window.confirm(`Delete category "${cat.name}"?`)) {
-                        onDeleteCategory(cat.id)
-                      }
-                    }}
+                    onClick={() => onDeleteCategory(cat.id)}
                   >
                     <Trash2 size={14} />
                   </button>
