@@ -2,7 +2,7 @@
 import { Outlet, useLocation } from 'react-router'
 import Navbar from './navbar'
 //connecting our pages
-const AppLayout = ({ profile, error, setError }) => {
+const HydraLayout = ({ profile, error, setError }) => {
   const location = useLocation()
 
   const currentNav =

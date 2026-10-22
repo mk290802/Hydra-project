@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import Navbar from './navbar'
+
 import defaultProfile from '../images/profile.png'
 import {
   Camera,
@@ -70,8 +70,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
 
   return (
     <div className="hydra-page-container">
-      {/* Top Navigation */}
-      <Navbar pageNav={pageNav} currentNav="profile" profile={formData} />
+      
 
       <div className="hydra-content-wrapper">
         {/* Page Header */}
