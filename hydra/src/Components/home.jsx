@@ -1,4 +1,4 @@
-import Navbar from './navbar'
+
 import defaultProfile from '../images/profile.png'
 import {
   ArrowUpRight,
@@ -39,7 +39,7 @@ const Home = ({
   return (
     <div className="hydra-page-container">
       {/* Top Navbar */}
-      <Navbar pageNav={pageNav} currentNav="home" profile={profile} />
+     
 
       <div className="hydra-content-wrapper">
         {/* Welcome banner with clickable profile avatar */}
