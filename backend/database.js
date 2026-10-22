@@ -1,23 +1,35 @@
 
 
+
 const { PGlite } = require('@electric-sql/pglite')
 const db = new PGlite('./hydra-data')
 
-
-// creating a categories sql table 
+// Creating all database tables
 async function createTables() {
-
+  // Creating the categories table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS categories (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       budget NUMERIC NOT NULL DEFAULT 0,
-      spent NUMERIC NOT NULL DEFAULT 0
+      spent NUMERIC NOT NULL DEFAULT 0,
+      symbol TEXT NOT NULL DEFAULT '🏷️',
+      color TEXT NOT NULL DEFAULT '#3b82f6'
     );
   `)
 
+  // Add missing columns to existing databases
+  await db.exec(`
+    ALTER TABLE categories
+    ADD COLUMN IF NOT EXISTS symbol TEXT NOT NULL DEFAULT '🏷️';
+  `)
 
-  // creating an accounts table
+  await db.exec(`
+    ALTER TABLE categories
+    ADD COLUMN IF NOT EXISTS color TEXT NOT NULL DEFAULT '#3b82f6';
+  `)
+
+  // Creating the accounts table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS accounts (
       id SERIAL PRIMARY KEY,
@@ -26,13 +38,13 @@ async function createTables() {
     );
   `)
 
-  // removing the  name an existing database
+  // Removing  the old name column if it still exists
   await db.exec(`
     ALTER TABLE accounts
     DROP COLUMN IF EXISTS name;
   `)
 
-  // adding the account type constraint to an existing database
+  // Ensure the account type constraint is correct
   await db.exec(`
     ALTER TABLE accounts
     DROP CONSTRAINT IF EXISTS accounts_type_check;
@@ -44,8 +56,7 @@ async function createTables() {
     CHECK (type IN ('Bank', 'Cash', 'Savings'));
   `)
 
-
-  // creating a transactions table
+  // Creating the transactions table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS transactions (
       id SERIAL PRIMARY KEY,
@@ -58,7 +69,7 @@ async function createTables() {
     );
   `)
 
-  //  adding  missing fields to an existing database
+  // Adding missing fields to existing databases
   await db.exec(`
     ALTER TABLE transactions
     ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
@@ -67,6 +78,19 @@ async function createTables() {
   await db.exec(`
     ALTER TABLE transactions
     ADD COLUMN IF NOT EXISTS account_id INTEGER REFERENCES accounts(id);
+  `)
+
+  // Creating the savings goals table
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS goals (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      target_amount NUMERIC NOT NULL DEFAULT 0,
+      current_amount NUMERIC NOT NULL DEFAULT 0,
+      target_date DATE,
+      category TEXT NOT NULL,
+      color TEXT
+    );
   `)
 }
 

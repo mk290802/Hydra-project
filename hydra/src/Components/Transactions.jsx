@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Navbar from './navbar'
+
 import {
   PlusCircle,
   Edit2,
@@ -238,11 +238,7 @@ const Transactions = ({
                           type="button"
                           className="icon-btn danger"
                           title="Delete Transaction"
-                          onClick={() => {
-                            if (window.confirm(`Delete transaction "${tx.description}"?`)) {
-                              onDeleteTransaction(tx.id)
-                            }
-                          }}
+                          onClick={() => onDeleteTransaction(tx.id)}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -447,7 +443,7 @@ const Transactions = ({
 
   return (
     <div className="hydra-page-container">
-      <Navbar pageNav={pageNav} currentNav="transactions" profile={profile} />
+      
       <div className="hydra-content-wrapper">
         {innerContent}
       </div>

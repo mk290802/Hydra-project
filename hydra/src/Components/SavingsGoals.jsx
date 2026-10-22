@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Navbar from './navbar'
+
 import {
   PlusCircle,
   PiggyBank,
@@ -31,7 +31,6 @@ const SavingsGoals = ({
     targetAmount: '',
     currentAmount: '',
     targetDate: '',
-    category: 'General',
   })
 
   // State for logging progress towards an existing goal
@@ -47,8 +46,8 @@ const SavingsGoals = ({
       name: formData.name.trim(),
       targetAmount: Number(formData.targetAmount),
       currentAmount: Number(formData.currentAmount) || 0,
-      targetDate: formData.targetDate || '2026-12-31',
-      category: formData.category,
+     targetDate: formData.targetDate,
+      category: 'General',
       color: '#3b82f6',
     }
 
@@ -59,7 +58,6 @@ const SavingsGoals = ({
       targetAmount: '',
       currentAmount: '',
       targetDate: '',
-      category: 'General',
     })
   }
 
@@ -94,8 +92,7 @@ const SavingsGoals = ({
 
   return (
     <div className="hydra-page-container">
-      <Navbar pageNav={pageNav} currentNav="goals" profile={profile} />
-
+    
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
           <div>
@@ -144,7 +141,6 @@ const SavingsGoals = ({
                 <div className="goal-card-header">
                   <div>
                     <h3 className="goal-title">{g.name}</h3>
-                    <span className="goal-cat-badge">{g.category}</span>
                   </div>
                   <div className="goal-actions">
                     <button
@@ -159,11 +155,7 @@ const SavingsGoals = ({
                       type="button"
                       className="icon-btn danger"
                       title="Delete Goal"
-                      onClick={() => {
-                        if (window.confirm(`Delete goal "${g.name}"?`)) {
-                          onDeleteGoal(g.id)
-                        }
-                      }}
+                      onClick={() => onDeleteGoal(g.id)}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -210,7 +202,7 @@ const SavingsGoals = ({
                     }}
                     title="Record money I saved in real life"
                   >
-                    <TrendingUp size={14} /> Log Savings
+                    <TrendingUp size={14} /> Add Savings
                   </button>
                 </div>
               </div>
@@ -267,25 +259,13 @@ const SavingsGoals = ({
                   </div>
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Target Date</label>
-                    <input
-                      type="date"
-                      value={formData.targetDate}
-                      onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Category</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Education, Emergency, Gear"
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    />
-                  </div>
+                <div className="form-group">
+                  <label>Target Date</label>
+                  <input
+                    type="date"
+                    value={formData.targetDate}
+                    onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
+                  />
                 </div>
 
                 <div className="modal-actions">

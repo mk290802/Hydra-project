@@ -1,3 +1,5 @@
+
+import { NavLink, useNavigate } from 'react-router'
 import logo from '../images/logo.png'
 import defaultProfile from '../images/Default profile.png'
 import {
@@ -10,29 +12,27 @@ import {
   Target
 } from 'lucide-react'
 
-const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
-  // Use uploaded photo if set, otherwise fall back to default profile picture
+const Navbar = ({ profile }) => {
   const userPhoto = profile?.photoUrl || defaultProfile
   const userName = profile?.name || 'User'
+  const navigate = useNavigate()
 
-  // Main navigation items for the budgeting app 
   const navItems = [
-    { key: 'home', label: 'Dashboard', icon: LayoutDashboard },
-    { key: 'accounts', label: 'Accounts', icon: Wallet },
-    { key: 'budgets', label: 'Budgets', icon: PieChart },
-    { key: 'transactions', label: 'Transactions', icon: ReceiptText },
-    { key: 'categories', label: 'Categories', icon: Tags },
-    { key: 'reports', label: 'Analytics', icon: BarChart3 },
-    { key: 'goals', label: 'Goals', icon: Target },
+    { key: 'home', label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { key: 'accounts', label: 'Accounts', path: '/accounts', icon: Wallet },
+    { key: 'budgets', label: 'Budgets', path: '/budgets', icon: PieChart },
+    { key: 'transactions', label: 'Transactions', path: '/transactions', icon: ReceiptText },
+    { key: 'categories', label: 'Categories', path: '/categories', icon: Tags },
+    { key: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChart3 },
+    { key: 'goals', label: 'Goals', path: '/goals', icon: Target },
   ]
 
   return (
     <header className="hydra-navbar-wrapper">
       <div className="hydra-navbar">
-        {/* Brand / Logo - clicking this takes the user back to the Dashboard */}
-        <div 
+        <div
           className="hydra-brand"
-          onClick={() => pageNav?.('home')}
+          onClick={() => navigate('/dashboard')}
           role="button"
           tabIndex={0}
           title="Hydra Budgeting - Dashboard"
@@ -40,35 +40,32 @@ const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
           <img src={logo} alt="Hydra Budgeting" className="hydra-logo-img" />
         </div>
 
-        {/* Navigation links */}
         <nav className="hydra-nav-links" aria-label="Main Navigation">
           {navItems.map((item) => {
             const Icon = item.icon
-            const isActive = currentNav === item.key ||
-              (item.key === 'categories' && currentNav === 'addCategory') ||
-              (item.key === 'budgets' && currentNav === 'explore') || 
-              (item.key === 'reports' && currentNav === 'category')
 
             return (
-              <button
+              <NavLink
                 key={item.key}
-                type="button"
-                className={`hydra-nav-btn ${isActive ? 'active' : ''}`}
-                onClick={() => pageNav?.(item.key)}
+                to={item.path}
+                end={item.path === '/dashboard'}
+                className={({ isActive }) =>
+                  `hydra-nav-btn ${isActive ? 'active' : ''}`
+                }
               >
                 <Icon size={16} className="nav-icon" />
                 <span>{item.label}</span>
-              </button>
+              </NavLink>
             )
           })}
         </nav>
 
-        {/* Photo ID avatar widget */}
         <div className="hydra-profile-widget">
-          <button
-            type="button"
-            className={`hydra-photo-id-btn ${currentNav === 'profile' ? 'active' : ''}`}
-            onClick={() => pageNav?.('profile')}
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `hydra-photo-id-btn ${isActive ? 'active' : ''}`
+            }
             title="Open Photo ID & Profile"
           >
             <div className="avatar-frame">
@@ -77,15 +74,15 @@ const Navbar = ({ pageNav, currentNav = 'home', profile }) => {
                 alt="Photo ID"
                 className="user-avatar-img"
                 onError={(e) => {
-                  e.target.onerror = null
-                  e.target.src = defaultProfile
+                  e.currentTarget.onerror = null
+                  e.currentTarget.src = defaultProfile
                 }}
               />
             </div>
             <div className="user-info-text">
               <span className="user-name">{userName}</span>
             </div>
-          </button>
+          </NavLink>
         </div>
       </div>
     </header>

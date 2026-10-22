@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Navbar from './navbar'
+
 import {
   PlusCircle,
   Edit2,
@@ -112,11 +112,7 @@ const AddCategory = ({
                     type="button"
                     className="icon-btn danger"
                     title="Delete Category"
-                    onClick={() => {
-                      if (window.confirm(`Delete category "${cat.name}"?`)) {
-                        onDeleteCategory(cat.id)
-                      }
-                    }}
+                    onClick={() => onDeleteCategory(cat.id)}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -270,7 +266,7 @@ const AddCategory = ({
 
   return (
     <div className="hydra-page-container">
-      <Navbar pageNav={pageNav} currentNav="categories" profile={profile} />
+    
       <div className="hydra-content-wrapper">
         {innerContent}
       </div>

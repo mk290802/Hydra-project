@@ -58,6 +58,7 @@ app.get('/api/categories', async (req, res) => {
         c.id,
         c.name,
         c.budget,
+        c.symbol,
         COALESCE(
           SUM(
             CASE
@@ -68,7 +69,7 @@ app.get('/api/categories', async (req, res) => {
         ) AS spent
       FROM categories c
       LEFT JOIN transactions t ON t.category_id = c.id
-      GROUP BY c.id, c.name, c.budget
+      GROUP BY c.id, c.name, c.budget, c.symbol
       ORDER BY c.id
     `)
 
@@ -107,7 +108,7 @@ app.get('/api/categories/:id', async (req, res) => {
 // Create a category
 app.post('/api/categories', async (req, res) => {
   try {
-    const { name, budget = 0 } = req.body
+    const { name, budget = 0, symbol } = req.body
 
     if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({ error: 'Category name is required' })
@@ -121,11 +122,15 @@ app.post('/api/categories', async (req, res) => {
       return res.status(400).json({ error: 'Invalid category budget' })
     }
 
+    if (symbol !== undefined && typeof symbol !== 'string') {
+      return res.status(400).json({ error: 'Invalid category symbol' })
+    }
+
     const result = await db.query(`
-      INSERT INTO categories (name, budget, spent)
-      VALUES ($1, $2, 0)
+      INSERT INTO categories (name, budget, spent, symbol)
+      VALUES ($1, $2, 0, $3)
       RETURNING *
-    `, [name.trim(), Number(budget)])
+    `, [name.trim(), Number(budget), symbol ?? '🏷️'])
 
     res.status(201).json(result.rows[0])
   } catch (error) {
@@ -135,42 +140,68 @@ app.post('/api/categories', async (req, res) => {
 })
 
 // Update a category
+
 app.put('/api/categories/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
-    const { name, budget } = req.body
+    const { name, budget, symbol, color } = req.body
 
     if (!validId(id)) {
       return res.status(400).json({ error: 'Invalid category ID' })
     }
 
-    if (name !== undefined &&
-        (typeof name !== 'string' || !name.trim())) {
-      return res.status(400).json({ error: 'Category name cannot be empty' })
-    }
-
-    if (budget !== undefined &&
-        (budget === '' ||
-         !Number.isFinite(Number(budget)) ||
-         Number(budget) < 0)) {
-      return res.status(400).json({ error: 'Invalid category budget' })
-    }
-
-    if (name === undefined && budget === undefined) {
+    if (
+      name !== undefined &&
+      (typeof name !== 'string' || !name.trim())
+    ) {
       return res.status(400).json({
-        error: 'Provide a name or budget to update'
+        error: 'Category name cannot be empty'
+      })
+    }
+
+    if (
+      budget !== undefined &&
+      (budget === '' ||
+        !Number.isFinite(Number(budget)) ||
+        Number(budget) < 0)
+    ) {
+      return res.status(400).json({
+        error: 'Invalid category budget'
+      })
+    }
+
+    if (symbol !== undefined && typeof symbol !== 'string') {
+      return res.status(400).json({ error: 'Invalid category symbol' })
+    }
+
+    if (color !== undefined && typeof color !== 'string') {
+      return res.status(400).json({ error: 'Invalid category color' })
+    }
+
+    if (
+      name === undefined &&
+      budget === undefined &&
+      symbol === undefined &&
+      color === undefined
+    ) {
+      return res.status(400).json({
+        error: 'Provide category details to update'
       })
     }
 
     const result = await db.query(`
       UPDATE categories
       SET name = COALESCE($1, name),
-          budget = COALESCE($2, budget)
-      WHERE id = $3
+          budget = COALESCE($2, budget),
+          symbol = COALESCE($3, symbol),
+          color = COALESCE($4, color)
+      WHERE id = $5
       RETURNING *
     `, [
       name === undefined ? null : name.trim(),
       budget === undefined ? null : Number(budget),
+      symbol === undefined ? null : symbol,
+      color === undefined ? null : color,
       id
     ])
 
@@ -185,7 +216,7 @@ app.put('/api/categories/:id', async (req, res) => {
   }
 })
 
-// Delete a category
+// Delete a category while keeping its transaction history.
 app.delete('/api/categories/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
@@ -194,10 +225,20 @@ app.delete('/api/categories/:id', async (req, res) => {
       return res.status(400).json({ error: 'Invalid category ID' })
     }
 
+    await db.exec('BEGIN')
+
+    await db.query(
+      'UPDATE transactions SET category_id = NULL WHERE category_id = $1',
+      [id]
+    )
+    await db.query('DELETE FROM budgets WHERE category_id = $1', [id])
+
     const result = await db.query(
       'DELETE FROM categories WHERE id = $1 RETURNING id',
       [id]
     )
+
+    await db.exec('COMMIT')
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Category not found' })
@@ -205,14 +246,13 @@ app.delete('/api/categories/:id', async (req, res) => {
 
     res.status(204).end()
   } catch (error) {
-    console.error(error)
-
-    if (error.code === '23503') {
-      return res.status(409).json({
-        error: 'Category has linked transactions or budgets and cannot be deleted'
-      })
+    try {
+      await db.exec('ROLLBACK')
+    } catch (rollbackError) {
+      console.error('Unable to roll back category deletion:', rollbackError)
     }
 
+    console.error(error)
     res.status(500).json({ error: 'Unable to delete category' })
   }
 })
@@ -1004,6 +1044,227 @@ app.get('/api/summary/budgets', async (req, res) => {
 })
 
 
+ // Getting all savings goals
+app.get('/api/goals', async (req, res) => {
+  try {
+    const result = await db.query(`
+      SELECT
+        id,
+        name,
+        target_amount,
+        current_amount,
+        target_date,
+        category,
+        color
+      FROM goals
+      ORDER BY id DESC
+    `)
+
+    res.json(result.rows)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Unable to get savings goals' })
+  }
+})
+
+// Create a savings goal
+app.post('/api/goals', async (req, res) => {
+  try {
+    const {
+      id,
+      name,
+      target_amount,
+      current_amount,
+      target_date,
+      category,
+      color
+    } = req.body
+
+    if (typeof id !== 'string' || !id.trim()) {
+      return res.status(400).json({ error: 'Valid goal ID is required' })
+    }
+
+    if (typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Goal name is required' })
+    }
+
+    if (
+      target_amount === undefined ||
+      target_amount === '' ||
+      !Number.isFinite(Number(target_amount)) ||
+      Number(target_amount) <= 0
+    ) {
+      return res.status(400).json({ error: 'Invalid target amount' })
+    }
+
+    if (
+      current_amount !== undefined &&
+      (current_amount === '' ||
+       !Number.isFinite(Number(current_amount)) ||
+       Number(current_amount) < 0)
+    ) {
+      return res.status(400).json({ error: 'Invalid current amount' })
+    }
+
+    if (typeof category !== 'string' || !category.trim()) {
+      return res.status(400).json({ error: 'Goal category is required' })
+    }
+
+    if (target_date && !validDate(target_date)) {
+      return res.status(400).json({ error: 'Invalid target date' })
+    }
+
+    const result = await db.query(`
+      INSERT INTO goals (
+        id, name, target_amount, current_amount,
+        target_date, category, color
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING *
+    `, [
+      id.trim(),
+      name.trim(),
+      Number(target_amount),
+      current_amount === undefined ? 0 : Number(current_amount),
+      target_date || null,
+      category.trim(),
+      color || null
+    ])
+
+    res.status(201).json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+
+    if (error.code === '23505') {
+      return res.status(409).json({ error: 'This goal already exists' })
+    }
+
+    res.status(500).json({ error: 'Unable to create savings goal' })
+  }
+})
+
+
+ // Update a savings goal
+app.put('/api/goals/:id', async (req, res) => {
+  try {
+    const id = req.params.id
+    const {
+      name,
+      target_amount,
+      current_amount,
+      target_date,
+      category,
+      color
+    } = req.body
+
+    if (!id || !id.startsWith('goal-')) {
+      return res.status(400).json({ error: 'Invalid goal ID' })
+    }
+
+    if (
+      name !== undefined &&
+      (typeof name !== 'string' || !name.trim())
+    ) {
+      return res.status(400).json({ error: 'Invalid goal name' })
+    }
+
+    if (
+      target_amount !== undefined &&
+      (target_amount === '' ||
+       !Number.isFinite(Number(target_amount)) ||
+       Number(target_amount) <= 0)
+    ) {
+      return res.status(400).json({ error: 'Invalid target amount' })
+    }
+
+    if (
+      current_amount !== undefined &&
+      (current_amount === '' ||
+       !Number.isFinite(Number(current_amount)) ||
+       Number(current_amount) < 0)
+    ) {
+      return res.status(400).json({ error: 'Invalid current amount' })
+    }
+
+    if (
+      category !== undefined &&
+      (typeof category !== 'string' || !category.trim())
+    ) {
+      return res.status(400).json({ error: 'Invalid goal category' })
+    }
+
+    if (target_date !== undefined && target_date !== null &&
+        target_date !== '' && !validDate(target_date)) {
+      return res.status(400).json({ error: 'Invalid target date' })
+    }
+
+    const result = await db.query(`
+      UPDATE goals
+      SET name = COALESCE($1, name),
+          target_amount = COALESCE($2, target_amount),
+          current_amount = COALESCE($3, current_amount),
+          target_date = CASE
+            WHEN $4::boolean THEN $5::date
+            ELSE target_date
+          END,
+          category = COALESCE($6, category),
+          color = CASE
+            WHEN $7::boolean THEN $8
+            ELSE color
+          END
+      WHERE id = $9
+      RETURNING *
+    `, [
+      name === undefined ? null : name.trim(),
+      target_amount === undefined ? null : Number(target_amount),
+      current_amount === undefined ? null : Number(current_amount),
+      target_date !== undefined,
+      target_date || null,
+      category === undefined ? null : category.trim(),
+      color !== undefined,
+      color ?? null,
+      id
+    ])
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Savings goal not found' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Unable to update savings goal' })
+  }
+})
+
+// Delete a savings goal
+app.delete('/api/goals/:id', async (req, res) => {
+  try {
+    const id = req.params.id
+
+    if (!id || !id.startsWith('goal-')) {
+      return res.status(400).json({ error: 'Invalid goal ID' })
+    }
+
+    const result = await db.query(
+      'DELETE FROM goals WHERE id = $1 RETURNING id',
+      [id]
+    )
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Savings goal not found' })
+    }
+
+    res.status(204).end()
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Unable to delete savings goal' })
+  }
+})
+
+
+
+
 
 // our bar graph api route 
 app.get('/api/reports/category-spending', async (req, res) => {
@@ -1031,6 +1292,34 @@ app.get('/api/reports/category-spending', async (req, res) => {
   }
 })
 
+
+// when user deletes account all their data must be deleted
+app.delete('/api/profile/data', async (req, res) => {
+  try {
+    await db.exec('BEGIN')
+
+    await db.exec(`
+      DELETE FROM transactions;
+      DELETE FROM budgets;
+      DELETE FROM goals;
+      DELETE FROM accounts;
+      DELETE FROM categories;
+    `)
+
+    await db.exec('COMMIT')
+
+    res.json({ message: 'Hydra profile data cleared successfully' })
+  } catch (error) {
+    try {
+      await db.exec('ROLLBACK')
+    } catch (rollbackError) {
+      console.error('Rollback failed:', rollbackError)
+    }
+
+    console.error('Unable to clear Hydra profile data:', error)
+    res.status(500).json({ error: 'Unable to clear profile data' })
+  }
+})
 
 // starting the server 
 async function startServer() {
