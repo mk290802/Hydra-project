@@ -40,7 +40,7 @@ const [profile, setProfile] = useState(() => {
     return { name: '', photoUrl: '' }
   }
 })
-
+// declaring our state variables 
   const [accounts, setAccounts] = useState([])
   const [categories, setCategories] = useState([])
   const [transactions, setTransactions] = useState([])
@@ -657,11 +657,40 @@ const handleUpdateProfile = (updatedProfile) => {
   }
 
 
-  const handleDeleteProfile = () => {
+//deleting the user profile and making them a new user when they open the app again 
+
+const handleDeleteProfile = async () => {
+  try {
+    await apiRequest('/profile/data', {
+      method: 'DELETE',
+    })
+
+    // Clear saved profile information
+    localStorage.removeItem('hydra_profile')
+    localStorage.removeItem('hydra_onboarded')
+
+    // Clear the profile
     setProfile({ name: '', photoUrl: '' })
     setHasCompletedSetup(false)
+
+    // Clear all financial data from the frontend
+    setAccounts([])
+    setCategories([])
+    setTransactions([])
+    setBudgets([])
+    setGoals([])
+
+    // Clear any previous loading errors
+    setError('')
+
+    // Return to the home page
     pageNav('home')
+  } catch (error) {
+    console.error('Unable to delete profile data:', error)
+    alert('Could not delete your profile data. Please try again.')
   }
+}
+
 
   // Show loading while the backend data is being fetched.
   if (loading) {
