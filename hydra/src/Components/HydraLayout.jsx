@@ -11,7 +11,7 @@ const AppLayout = ({ profile, error, setError }) => {
     location.pathname.startsWith('/budgets') ? 'budgets' :
     location.pathname.startsWith('/transactions') ? 'transactions' :
     location.pathname.startsWith('/categories') ? 'categories' :
-    location.pathname.startsWith('/reports') ? 'reports' :
+    location.pathname.startsWith('/analytics') ? 'analytics' :
     location.pathname.startsWith('/goals') ? 'goals' :
     location.pathname.startsWith('/profile') ? 'profile' : 'home'
 
