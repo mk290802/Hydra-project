@@ -1253,6 +1253,34 @@ app.get('/api/reports/category-spending', async (req, res) => {
 })
 
 
+// when user deletes account all their data must be deleted
+app.delete('/api/profile/data', async (req, res) => {
+  try {
+    await db.exec('BEGIN')
+
+    await db.exec(`
+      DELETE FROM transactions;
+      DELETE FROM budgets;
+      DELETE FROM goals;
+      DELETE FROM accounts;
+      DELETE FROM categories;
+    `)
+
+    await db.exec('COMMIT')
+
+    res.json({ message: 'Hydra profile data cleared successfully' })
+  } catch (error) {
+    try {
+      await db.exec('ROLLBACK')
+    } catch (rollbackError) {
+      console.error('Rollback failed:', rollbackError)
+    }
+
+    console.error('Unable to clear Hydra profile data:', error)
+    res.status(500).json({ error: 'Unable to clear profile data' })
+  }
+})
+
 // starting the server 
 async function startServer() {
   try {
