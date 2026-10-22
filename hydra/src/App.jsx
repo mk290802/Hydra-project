@@ -376,10 +376,13 @@ const handleUpdateProfile = (updatedProfile) => {
 
       const result = await apiRequest('/categories', {
         method: 'POST',
-        body: JSON.stringify({
-          name: newCategory.name,
-          budget: Number(newCategory.defaultBudget ?? newCategory.budget ?? 0),
-        }),
+       body: JSON.stringify({
+  name: newCategory.name,
+  symbol: newCategory.symbol,
+  type: newCategory.type,
+  color: newCategory.color,
+  budget: Number(newCategory.defaultBudget ?? newCategory.budget ?? 0),
+}),
       })
 
       const savedCategory = toFrontendCategory(
@@ -427,12 +430,15 @@ const handleUpdateProfile = (updatedProfile) => {
         `/categories/${updatedCategory.id}`,
         {
           method: 'PUT',
-          body: JSON.stringify({
-            name: updatedCategory.name,
-            budget: Number(
-              updatedCategory.defaultBudget ?? updatedCategory.budget ?? 0
-            ),
-          }),
+       body: JSON.stringify({
+  name: updatedCategory.name,
+  symbol: updatedCategory.symbol,
+  type: updatedCategory.type,
+  color: updatedCategory.color,
+  budget: Number(
+    updatedCategory.defaultBudget ?? updatedCategory.budget ?? 0
+  ),
+}),
         }
       )
 
