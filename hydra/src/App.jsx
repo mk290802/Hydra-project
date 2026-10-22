@@ -29,7 +29,18 @@ const App = () => {
 )
   const [nav, pageNav] = useState('home')
 
-  const [profile, setProfile] = useState({ name: '', photoUrl: '' })
+ 
+const [profile, setProfile] = useState(() => {
+  try {
+    const savedProfile = localStorage.getItem('hydra_profile')
+    return savedProfile
+      ? JSON.parse(savedProfile)
+      : { name: '', photoUrl: '' }
+  } catch {
+    return { name: '', photoUrl: '' }
+  }
+})
+
   const [accounts, setAccounts] = useState([])
   const [categories, setCategories] = useState([])
   const [transactions, setTransactions] = useState([])
