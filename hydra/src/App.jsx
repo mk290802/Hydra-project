@@ -257,9 +257,11 @@ const handleUpdateProfile = (updatedProfile) => {
         }),
       })
 
-      const savedTransaction = toFrontendTransaction(
-        unwrap(result, 'transaction')
-      )
+      const savedTransaction = {
+        ...toFrontendTransaction(unwrap(result, 'transaction')),
+        accountName: newTransaction.accountName ?? '',
+        categoryName: newTransaction.categoryName ?? '',
+      }
 
       setTransactions((previous) => [savedTransaction, ...previous])
 
@@ -282,6 +284,22 @@ const handleUpdateProfile = (updatedProfile) => {
   }
 
   const handleUpdateTransaction = async (updatedTransaction) => {
+    const previousTransaction = transactions.find(
+      (transaction) => transaction.id === updatedTransaction.id
+    )
+    const optimisticTransaction = {
+      ...updatedTransaction,
+      amount: Number(updatedTransaction.amount),
+    }
+
+    setTransactions((previous) =>
+      previous.map((transaction) =>
+        transaction.id === updatedTransaction.id
+          ? optimisticTransaction
+          : transaction
+      )
+    )
+
     try {
       setError('')
 
@@ -307,9 +325,11 @@ const handleUpdateProfile = (updatedProfile) => {
         }
       )
 
-      const savedTransaction = toFrontendTransaction(
-        unwrap(result, 'transaction')
-      )
+      const savedTransaction = {
+        ...toFrontendTransaction(unwrap(result, 'transaction')),
+        accountName: updatedTransaction.accountName ?? '',
+        categoryName: updatedTransaction.categoryName ?? '',
+      }
 
       setTransactions((previous) =>
         previous.map((transaction) =>
@@ -318,7 +338,21 @@ const handleUpdateProfile = (updatedProfile) => {
             : transaction
         )
       )
+    } catch (err) {
+      if (previousTransaction) {
+        setTransactions((previous) =>
+          previous.map((transaction) =>
+            transaction.id === updatedTransaction.id
+              ? previousTransaction
+              : transaction
+          )
+        )
+      }
+      setError(err.message || 'Could not update the transaction.')
+      return
+    }
 
+    try {
       const [accountsData, categoriesData] = await Promise.all([
         apiRequest('/accounts'),
         apiRequest('/categories'),
@@ -333,7 +367,7 @@ const handleUpdateProfile = (updatedProfile) => {
           .map(toFrontendCategory)
       )
     } catch (err) {
-      setError(err.message || 'Could not update the transaction.')
+      setError(err.message || 'Could not refresh transaction details.')
     }
   }
 
