@@ -317,7 +317,7 @@
   resolved "https://registry.npmjs.org/@remix-run/route-pattern/-/route-pattern-0.22.1.tgz"
   integrity sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==
 
-"@rolldown/binding-linux-x64-gnu@1.2.13":
+git "@rolldown/binding-linux-x64-gnu@1.2.13":
   version "1.2.13"
   resolved "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.13.tgz"
   integrity sha512-J4cm80Pc6wEwV5AZ42o62sIQgDk+Y7R2s646jIwuvO+4V46QB58N4vVuMPWCBaNgursXLpmUWJV//WQAkPvHBQ==
