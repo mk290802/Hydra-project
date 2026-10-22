@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import Transactions from './Transactions'
 import AddCategory from './category'
@@ -21,20 +21,14 @@ const TransactionsCategories = ({
   const normalizedInitialTab =
     initialTab === 'categories' || initialTab === 'addCategory' ? 'categories' : 'transactions'
 
-  // Track previous initialTab prop to update activeTab during render without cascading effects
-  const [prevInitialTab, setPrevInitialTab] = useState(initialTab)
   const [activeTab, setActiveTab] = useState(normalizedInitialTab)
 
-  if (initialTab !== prevInitialTab) {
-    setPrevInitialTab(initialTab)
+  useEffect(() => {
     setActiveTab(normalizedInitialTab)
-  }
+  }, [normalizedInitialTab])
 
   return (
     <div className="hydra-page-container">
-      {/* Navbar receives currentNav matching the active tab so highlight follows correctly */}
-      
-
       <div className="hydra-content-wrapper">
         {/* Unified Page Header */}
         <div className="page-header-row" style={{ marginBottom: '16px' }}>

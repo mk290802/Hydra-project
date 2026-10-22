@@ -1,0 +1,8 @@
+node_modules/
+backend/node_modules/
+hydra/node_modules/
+backend/hydra-data/
+backend/hydra-data-backup/
+dist/
+*.log
+.DS_Store

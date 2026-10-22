@@ -129,7 +129,9 @@ const SavingsGoals = ({
         {/* Display all my savings goals in a card grid */}
         <div className="goals-grid">
           {goals.map((g) => {
-            const percent = Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100))
+            const percent = Number(g.targetAmount) > 0
+              ? Math.min(100, Math.max(0, Math.round((Number(g.currentAmount) / Number(g.targetAmount)) * 100)))
+              : 0
             const isCompleted = g.currentAmount >= g.targetAmount
 
             return (

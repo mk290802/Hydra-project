@@ -78,7 +78,7 @@ const BudgetTable = ({
     onAddBudget(newBudget)
     setShowAddModal(false)
     setFormData({
-      categoryId: availableCategories[1]?.id || '',
+      categoryId: availableCategories.find(c => c.id !== formData.categoryId)?.id || categories.find(c => c.type === 'expenditure')?.id || '',
       monthlyLimit: '',
       period: 'Monthly',
     })

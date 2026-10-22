@@ -7,6 +7,16 @@ const { db, createTables } = require('./database')
 const app = express()
 const PORT = 3001
 
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*')
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept')
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200)
+  }
+  next()
+})
+
 app.use(express.json())
 
 // Creating the budgets table 
@@ -419,17 +429,37 @@ app.put('/api/accounts/:id', async (req, res) => {
       })
     }
 
-    const result = await db.query(`
+    await db.query(`
       UPDATE accounts
       SET type = COALESCE($1, type),
           opening_balance = COALESCE($2, opening_balance)
       WHERE id = $3
-      RETURNING id, type, opening_balance
     `, [
       type === undefined ? null : type,
       opening_balance === undefined ? null : Number(opening_balance),
       id
     ])
+
+    const result = await db.query(`
+      SELECT
+        a.id,
+        a.type,
+        a.opening_balance,
+        a.opening_balance
+          + COALESCE(
+              SUM(
+                CASE
+                  WHEN t.type = 'income' THEN t.amount
+                  WHEN t.type = 'expense' THEN -t.amount
+                  ELSE 0
+                END
+              ), 0
+            ) AS balance
+      FROM accounts a
+      LEFT JOIN transactions t ON t.account_id = a.id
+      WHERE a.id = $1
+      GROUP BY a.id, a.type, a.opening_balance
+    `, [id])
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Account not found' })
@@ -1157,7 +1187,7 @@ app.put('/api/goals/:id', async (req, res) => {
       color
     } = req.body
 
-    if (!id || !id.startsWith('goal-')) {
+    if (!id || typeof id !== 'string' || !id.trim()) {
       return res.status(400).json({ error: 'Invalid goal ID' })
     }
 
@@ -1242,7 +1272,7 @@ app.delete('/api/goals/:id', async (req, res) => {
   try {
     const id = req.params.id
 
-    if (!id || !id.startsWith('goal-')) {
+    if (!id || typeof id !== 'string' || !id.trim()) {
       return res.status(400).json({ error: 'Invalid goal ID' })
     }
 

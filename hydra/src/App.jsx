@@ -211,7 +211,9 @@ const handleUpdateProfile = (updatedProfile) => {
 
       setAccounts((previous) =>
         previous.map((account) =>
-          account.id === savedAccount.id ? savedAccount : account
+          account.id === savedAccount.id
+            ? { ...account, ...savedAccount, balance: Number(savedAccount.balance ?? account.balance ?? 0) }
+            : account
         )
       )
     } catch (err) {

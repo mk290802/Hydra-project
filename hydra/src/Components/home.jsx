@@ -16,19 +16,11 @@ const Home = ({
   profile,
   pageNav
 }) => {
-  const totalAccountBalance = accounts.reduce((total, account) => total + Number(account.balance), 0)
-  const totalBudgetedActualSpent = budgets.reduce((total, budget) => {
-    const spent = transactions
-      .filter(transaction => (
-        transaction.type === 'expenditure' &&
-        (transaction.categoryId === budget.categoryId || transaction.categoryName === budget.categoryName)
-      ))
-      .reduce((sum, transaction) => sum + Number(transaction.amount), 0)
-
-    return total + spent
-  }, 0)
-  const currentBalance = totalAccountBalance - totalBudgetedActualSpent
-  const currentSavings = goals.reduce((total, goal) => total + Number(goal.currentAmount), 0)
+  const currentBalance = accounts.reduce((total, account) => total + Number(account.balance || 0), 0)
+  const totalMoneyOut = transactions
+    .filter(t => t.type === 'expenditure' || t.type === 'expense')
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+  const currentSavings = goals.reduce((total, goal) => total + Number(goal.currentAmount || 0), 0)
 
   // Get the 5 most recent transactions to show in the quick widget
   const recentTransactions = transactions.slice(0, 5)
@@ -37,9 +29,6 @@ const Home = ({
 
   return (
     <div className="hydra-page-container">
-      {/* Top Navbar */}
-     
-
       <div className="hydra-content-wrapper">
         {/* Welcome banner with clickable profile avatar */}
         <div className="welcome-banner">
@@ -104,7 +93,7 @@ const Home = ({
           <div className="stat-card">
             <span className="stat-label">Money Out</span>
             <span className="stat-value negative">
-              R{totalBudgetedActualSpent.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              R{totalMoneyOut.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
         </div>
