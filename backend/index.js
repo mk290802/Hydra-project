@@ -58,6 +58,7 @@ app.get('/api/categories', async (req, res) => {
         c.id,
         c.name,
         c.budget,
+        c.symbol,
         COALESCE(
           SUM(
             CASE
@@ -68,7 +69,7 @@ app.get('/api/categories', async (req, res) => {
         ) AS spent
       FROM categories c
       LEFT JOIN transactions t ON t.category_id = c.id
-      GROUP BY c.id, c.name, c.budget
+      GROUP BY c.id, c.name, c.budget, c.symbol
       ORDER BY c.id
     `)
 
@@ -107,7 +108,7 @@ app.get('/api/categories/:id', async (req, res) => {
 // Create a category
 app.post('/api/categories', async (req, res) => {
   try {
-    const { name, budget = 0 } = req.body
+    const { name, budget = 0, symbol } = req.body
 
     if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({ error: 'Category name is required' })
@@ -121,11 +122,15 @@ app.post('/api/categories', async (req, res) => {
       return res.status(400).json({ error: 'Invalid category budget' })
     }
 
+    if (symbol !== undefined && typeof symbol !== 'string') {
+      return res.status(400).json({ error: 'Invalid category symbol' })
+    }
+
     const result = await db.query(`
-      INSERT INTO categories (name, budget, spent)
-      VALUES ($1, $2, 0)
+      INSERT INTO categories (name, budget, spent, symbol)
+      VALUES ($1, $2, 0, $3)
       RETURNING *
-    `, [name.trim(), Number(budget)])
+    `, [name.trim(), Number(budget), symbol ?? '🏷️'])
 
     res.status(201).json(result.rows[0])
   } catch (error) {
