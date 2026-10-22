@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import Navbar from './navbar'
+
+
 import {
   BarChart,
   Bar,
@@ -36,7 +37,7 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
 
   return (
     <div className="hydra-page-container">
-      <Navbar pageNav={pageNav} currentNav="reports" profile={profile} />
+     
 
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
