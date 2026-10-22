@@ -27,9 +27,25 @@ const App = () => {
   const [hasCompletedSetup, setHasCompletedSetup] = useState(
   () => localStorage.getItem('hydra_onboarded') === 'true'
 )
-  const [nav, pageNav] = useState('home')
+  const navigate = useNavigate()
 
- 
+const pageNav = (page) => {
+  const routes = {
+    home: '/',
+    accounts: '/accounts',
+    budgets: '/budgets',
+    explore: '/budgets',
+    transactions: '/transactions',
+    categories: '/categories',
+    addCategory: '/categories',
+    analytics: '/analytics',
+    category: '/analytics',
+    goals: '/goals',
+    profile: '/profile',
+  }
+
+  navigate(routes[page] || '/')
+}
 const [profile, setProfile] = useState(() => {
   try {
     const savedProfile = localStorage.getItem('hydra_profile')
