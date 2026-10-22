@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Navbar from './navbar'
+
 import {
   PlusCircle,
   Edit2,
@@ -270,7 +270,7 @@ const AddCategory = ({
 
   return (
     <div className="hydra-page-container">
-      <Navbar pageNav={pageNav} currentNav="categories" profile={profile} />
+    
       <div className="hydra-content-wrapper">
         {innerContent}
       </div>
