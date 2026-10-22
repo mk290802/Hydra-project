@@ -1004,6 +1004,227 @@ app.get('/api/summary/budgets', async (req, res) => {
 })
 
 
+ // Getting all savings goals
+app.get('/api/goals', async (req, res) => {
+  try {
+    const result = await db.query(`
+      SELECT
+        id,
+        name,
+        target_amount,
+        current_amount,
+        target_date,
+        category,
+        color
+      FROM goals
+      ORDER BY id DESC
+    `)
+
+    res.json(result.rows)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Unable to get savings goals' })
+  }
+})
+
+// Create a savings goal
+app.post('/api/goals', async (req, res) => {
+  try {
+    const {
+      id,
+      name,
+      target_amount,
+      current_amount,
+      target_date,
+      category,
+      color
+    } = req.body
+
+    if (typeof id !== 'string' || !id.trim()) {
+      return res.status(400).json({ error: 'Valid goal ID is required' })
+    }
+
+    if (typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Goal name is required' })
+    }
+
+    if (
+      target_amount === undefined ||
+      target_amount === '' ||
+      !Number.isFinite(Number(target_amount)) ||
+      Number(target_amount) <= 0
+    ) {
+      return res.status(400).json({ error: 'Invalid target amount' })
+    }
+
+    if (
+      current_amount !== undefined &&
+      (current_amount === '' ||
+       !Number.isFinite(Number(current_amount)) ||
+       Number(current_amount) < 0)
+    ) {
+      return res.status(400).json({ error: 'Invalid current amount' })
+    }
+
+    if (typeof category !== 'string' || !category.trim()) {
+      return res.status(400).json({ error: 'Goal category is required' })
+    }
+
+    if (target_date && !validDate(target_date)) {
+      return res.status(400).json({ error: 'Invalid target date' })
+    }
+
+    const result = await db.query(`
+      INSERT INTO goals (
+        id, name, target_amount, current_amount,
+        target_date, category, color
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING *
+    `, [
+      id.trim(),
+      name.trim(),
+      Number(target_amount),
+      current_amount === undefined ? 0 : Number(current_amount),
+      target_date || null,
+      category.trim(),
+      color || null
+    ])
+
+    res.status(201).json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+
+    if (error.code === '23505') {
+      return res.status(409).json({ error: 'This goal already exists' })
+    }
+
+    res.status(500).json({ error: 'Unable to create savings goal' })
+  }
+})
+
+
+ // Update a savings goal
+app.put('/api/goals/:id', async (req, res) => {
+  try {
+    const id = req.params.id
+    const {
+      name,
+      target_amount,
+      current_amount,
+      target_date,
+      category,
+      color
+    } = req.body
+
+    if (!id || !id.startsWith('goal-')) {
+      return res.status(400).json({ error: 'Invalid goal ID' })
+    }
+
+    if (
+      name !== undefined &&
+      (typeof name !== 'string' || !name.trim())
+    ) {
+      return res.status(400).json({ error: 'Invalid goal name' })
+    }
+
+    if (
+      target_amount !== undefined &&
+      (target_amount === '' ||
+       !Number.isFinite(Number(target_amount)) ||
+       Number(target_amount) <= 0)
+    ) {
+      return res.status(400).json({ error: 'Invalid target amount' })
+    }
+
+    if (
+      current_amount !== undefined &&
+      (current_amount === '' ||
+       !Number.isFinite(Number(current_amount)) ||
+       Number(current_amount) < 0)
+    ) {
+      return res.status(400).json({ error: 'Invalid current amount' })
+    }
+
+    if (
+      category !== undefined &&
+      (typeof category !== 'string' || !category.trim())
+    ) {
+      return res.status(400).json({ error: 'Invalid goal category' })
+    }
+
+    if (target_date !== undefined && target_date !== null &&
+        target_date !== '' && !validDate(target_date)) {
+      return res.status(400).json({ error: 'Invalid target date' })
+    }
+
+    const result = await db.query(`
+      UPDATE goals
+      SET name = COALESCE($1, name),
+          target_amount = COALESCE($2, target_amount),
+          current_amount = COALESCE($3, current_amount),
+          target_date = CASE
+            WHEN $4::boolean THEN $5::date
+            ELSE target_date
+          END,
+          category = COALESCE($6, category),
+          color = CASE
+            WHEN $7::boolean THEN $8
+            ELSE color
+          END
+      WHERE id = $9
+      RETURNING *
+    `, [
+      name === undefined ? null : name.trim(),
+      target_amount === undefined ? null : Number(target_amount),
+      current_amount === undefined ? null : Number(current_amount),
+      target_date !== undefined,
+      target_date || null,
+      category === undefined ? null : category.trim(),
+      color !== undefined,
+      color ?? null,
+      id
+    ])
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Savings goal not found' })
+    }
+
+    res.json(result.rows[0])
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Unable to update savings goal' })
+  }
+})
+
+// Delete a savings goal
+app.delete('/api/goals/:id', async (req, res) => {
+  try {
+    const id = req.params.id
+
+    if (!id || !id.startsWith('goal-')) {
+      return res.status(400).json({ error: 'Invalid goal ID' })
+    }
+
+    const result = await db.query(
+      'DELETE FROM goals WHERE id = $1 RETURNING id',
+      [id]
+    )
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Savings goal not found' })
+    }
+
+    res.status(204).end()
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Unable to delete savings goal' })
+  }
+})
+
+
+
+
 
 // our bar graph api route 
 app.get('/api/reports/category-spending', async (req, res) => {
