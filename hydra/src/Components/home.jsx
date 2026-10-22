@@ -1,4 +1,4 @@
-import defaultProfile from '../images/profile.png'
+import defaultProfile from '../images/Default profile.png'
 import {
   ArrowUpRight,
   ArrowDownLeft,

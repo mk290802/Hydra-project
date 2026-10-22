@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import defaultProfile from '../images/profile.png'
+import defaultProfile from '../images/Default profile.png'
 import {
   Camera,
   RotateCcw,
