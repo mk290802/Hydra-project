@@ -79,7 +79,7 @@ await db.exec(`
     current_amount NUMERIC NOT NULL DEFAULT 0,
     target_date DATE,
     category TEXT NOT NULL,
-    color TEXT NOT NULL DEFAULT '#3b82f6'
+    color TEXT
   );
 `)
 }
