@@ -4,17 +4,30 @@ const { PGlite } = require('@electric-sql/pglite')
 const db = new PGlite('./hydra-data')
 
 
-// creating a categories sql table 
-async function createTables() {
 
+  // Creating the categories SQL table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS categories (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       budget NUMERIC NOT NULL DEFAULT 0,
-      spent NUMERIC NOT NULL DEFAULT 0
+      spent NUMERIC NOT NULL DEFAULT 0,
+      symbol TEXT NOT NULL DEFAULT '🏷️',
+      color TEXT NOT NULL DEFAULT '#3b82f6'
     );
   `)
+
+  // Add the new columns to existing databases, if needed
+  await db.exec(`
+    ALTER TABLE categories
+    ADD COLUMN IF NOT EXISTS symbol TEXT NOT NULL DEFAULT '🏷️';
+  `)
+
+  await db.exec(`
+    ALTER TABLE categories
+    ADD COLUMN IF NOT EXISTS color TEXT NOT NULL DEFAULT '#3b82f6';
+  `)
+
 
 
   // creating an accounts table
