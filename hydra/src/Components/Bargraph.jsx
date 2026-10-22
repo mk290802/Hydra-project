@@ -63,7 +63,6 @@ const Bargraph = ({ pageNav, transactions = [], profile }) => {
             <h3>
               Monthly Category Spending Breakdown (Bargraph)
             </h3>
-            <span className="data-count-tag">{transactions.length} Transactions Analyzed</span>
           </div>
 
           <div className="chart-render-area" style={{ width: '100%', height: 420 }}>

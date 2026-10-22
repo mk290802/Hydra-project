@@ -27,7 +27,6 @@ const accountTypeIcons = {
 
 const Accounts = ({
   accounts = [],
-  transactions = [],
   profile,
   onAddAccount,
   onUpdateAccount,
@@ -126,10 +125,6 @@ const Accounts = ({
   {displayedAccounts.map((account) => {
     const Icon = accountTypeIcons[account.type] || Wallet
 
-    const transactionCount = transactions.filter(
-      (t) => String(t.accountId ?? t.account_id) === String(account.id)
-    ).length
-
     return (
       <div
         key={account.id}
@@ -178,7 +173,6 @@ const Accounts = ({
         </div>
 
         <div className="acc-balance-section">
-          <span className="balance-label">Current Balance</span>
           <div className="balance-amount positive">
             R{Number(account.balance || 0).toLocaleString('en-ZA', {
               minimumFractionDigits: 2,
@@ -189,9 +183,6 @@ const Accounts = ({
 
         <div className="acc-footer-info">
           <span className="badge-tag">{account.type}</span>
-          <span className="tx-count">
-            {transactionCount} tracked transactions
-          </span>
         </div>
       </div>
     )
