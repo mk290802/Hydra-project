@@ -11,6 +11,7 @@ import Profile from './Components/Profile'
 import Welcoming from './Components/welcoming'
 import AddCategory from './Components/category'
 
+// connecting backend to frontend using api requests
 import { apiRequest } from './services/hydraApi'
 import {
   toFrontendCategory,
@@ -19,8 +20,7 @@ import {
   toFrontendBudget,
 } from './services/mapping'
 
-// The backend returns some resources inside named properties.
-// This helper supports either a direct object or a wrapped response.
+
 const unwrap = (data, key) => data?.[key] ?? data
 
 const App = () => {

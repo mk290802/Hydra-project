@@ -70,4 +70,17 @@ async function createTables() {
   `)
 }
 
+// Create a savings goals table
+await db.exec(`
+  CREATE TABLE IF NOT EXISTS goals (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    target_amount NUMERIC NOT NULL DEFAULT 0,
+    current_amount NUMERIC NOT NULL DEFAULT 0,
+    target_date DATE,
+    category TEXT NOT NULL,
+    color TEXT NOT NULL DEFAULT '#3b82f6'
+  );
+`)
+
 module.exports = { db, createTables }
