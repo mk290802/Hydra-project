@@ -135,42 +135,68 @@ app.post('/api/categories', async (req, res) => {
 })
 
 // Update a category
+
 app.put('/api/categories/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
-    const { name, budget } = req.body
+    const { name, budget, symbol, color } = req.body
 
     if (!validId(id)) {
       return res.status(400).json({ error: 'Invalid category ID' })
     }
 
-    if (name !== undefined &&
-        (typeof name !== 'string' || !name.trim())) {
-      return res.status(400).json({ error: 'Category name cannot be empty' })
-    }
-
-    if (budget !== undefined &&
-        (budget === '' ||
-         !Number.isFinite(Number(budget)) ||
-         Number(budget) < 0)) {
-      return res.status(400).json({ error: 'Invalid category budget' })
-    }
-
-    if (name === undefined && budget === undefined) {
+    if (
+      name !== undefined &&
+      (typeof name !== 'string' || !name.trim())
+    ) {
       return res.status(400).json({
-        error: 'Provide a name or budget to update'
+        error: 'Category name cannot be empty'
+      })
+    }
+
+    if (
+      budget !== undefined &&
+      (budget === '' ||
+        !Number.isFinite(Number(budget)) ||
+        Number(budget) < 0)
+    ) {
+      return res.status(400).json({
+        error: 'Invalid category budget'
+      })
+    }
+
+    if (symbol !== undefined && typeof symbol !== 'string') {
+      return res.status(400).json({ error: 'Invalid category symbol' })
+    }
+
+    if (color !== undefined && typeof color !== 'string') {
+      return res.status(400).json({ error: 'Invalid category color' })
+    }
+
+    if (
+      name === undefined &&
+      budget === undefined &&
+      symbol === undefined &&
+      color === undefined
+    ) {
+      return res.status(400).json({
+        error: 'Provide category details to update'
       })
     }
 
     const result = await db.query(`
       UPDATE categories
       SET name = COALESCE($1, name),
-          budget = COALESCE($2, budget)
-      WHERE id = $3
+          budget = COALESCE($2, budget),
+          symbol = COALESCE($3, symbol),
+          color = COALESCE($4, color)
+      WHERE id = $5
       RETURNING *
     `, [
       name === undefined ? null : name.trim(),
       budget === undefined ? null : Number(budget),
+      symbol === undefined ? null : symbol,
+      color === undefined ? null : color,
       id
     ])
 
@@ -182,38 +208,6 @@ app.put('/api/categories/:id', async (req, res) => {
   } catch (error) {
     console.error(error)
     res.status(500).json({ error: 'Unable to update category' })
-  }
-})
-
-// Delete a category
-app.delete('/api/categories/:id', async (req, res) => {
-  try {
-    const id = Number(req.params.id)
-
-    if (!validId(id)) {
-      return res.status(400).json({ error: 'Invalid category ID' })
-    }
-
-    const result = await db.query(
-      'DELETE FROM categories WHERE id = $1 RETURNING id',
-      [id]
-    )
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Category not found' })
-    }
-
-    res.status(204).end()
-  } catch (error) {
-    console.error(error)
-
-    if (error.code === '23503') {
-      return res.status(409).json({
-        error: 'Category has linked transactions or budgets and cannot be deleted'
-      })
-    }
-
-    res.status(500).json({ error: 'Unable to delete category' })
   }
 })
 
