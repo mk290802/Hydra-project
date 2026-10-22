@@ -31,7 +31,6 @@ const SavingsGoals = ({
     targetAmount: '',
     currentAmount: '',
     targetDate: '',
-    category: 'General',
   })
 
   // State for logging progress towards an existing goal
@@ -48,7 +47,7 @@ const SavingsGoals = ({
       targetAmount: Number(formData.targetAmount),
       currentAmount: Number(formData.currentAmount) || 0,
       targetDate: formData.targetDate || '2026-12-31',
-      category: formData.category,
+      category: 'General',
       color: '#3b82f6',
     }
 
@@ -59,7 +58,6 @@ const SavingsGoals = ({
       targetAmount: '',
       currentAmount: '',
       targetDate: '',
-      category: 'General',
     })
   }
 
@@ -262,25 +260,13 @@ const SavingsGoals = ({
                   </div>
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Target Date</label>
-                    <input
-                      type="date"
-                      value={formData.targetDate}
-                      onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Category</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Education, Emergency, Gear"
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    />
-                  </div>
+                <div className="form-group">
+                  <label>Target Date</label>
+                  <input
+                    type="date"
+                    value={formData.targetDate}
+                    onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
+                  />
                 </div>
 
                 <div className="modal-actions">
