@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Navbar from './navbar'
+
 import Transactions from './Transactions'
 import AddCategory from './category'
 import { ReceiptText, Tags } from 'lucide-react'
@@ -33,11 +33,7 @@ const TransactionsCategories = ({
   return (
     <div className="hydra-page-container">
       {/* Navbar receives currentNav matching the active tab so highlight follows correctly */}
-      <Navbar
-        pageNav={pageNav}
-        currentNav={activeTab === 'categories' ? 'categories' : 'transactions'}
-        profile={profile}
-      />
+      
 
       <div className="hydra-content-wrapper">
         {/* Unified Page Header */}
