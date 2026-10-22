@@ -46,7 +46,7 @@ const SavingsGoals = ({
       name: formData.name.trim(),
       targetAmount: Number(formData.targetAmount),
       currentAmount: Number(formData.currentAmount) || 0,
-      targetDate: formData.targetDate || '2026-12-31',
+     targetDate: formData.targetDate,
       category: 'General',
       color: '#3b82f6',
     }
