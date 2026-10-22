@@ -216,7 +216,7 @@ app.put('/api/categories/:id', async (req, res) => {
   }
 })
 
-// Delete a category while preserving its transaction history.
+// Delete a category while keeping its transaction history.
 app.delete('/api/categories/:id', async (req, res) => {
   try {
     const id = Number(req.params.id)
