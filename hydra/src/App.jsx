@@ -24,7 +24,9 @@ import {
 const unwrap = (data, key) => data?.[key] ?? data
 
 const App = () => {
-  const [hasCompletedSetup, setHasCompletedSetup] = useState(false)
+  const [hasCompletedSetup, setHasCompletedSetup] = useState(
+  () => localStorage.getItem('hydra_onboarded') === 'true'
+)
   const [nav, pageNav] = useState('home')
 
   const [profile, setProfile] = useState({ name: '', photoUrl: '' })
@@ -110,12 +112,13 @@ const App = () => {
       cancelled = true
     }
   }, [])
-
-  const handleContinueFromWelcome = (name) => {
-    setProfile((previous) => ({ ...previous, name }))
-    setHasCompletedSetup(true)
-    pageNav('home')
-  }
+  
+const handleContinueFromWelcome = (name) => {
+  setProfile((previous) => ({ ...previous, name }))
+  localStorage.setItem('hydra_onboarded', 'true')
+  setHasCompletedSetup(true)
+  pageNav('home')
+}
 
   const handleUpdateProfile = (updatedProfile) => {
     setProfile(updatedProfile)
