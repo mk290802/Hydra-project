@@ -3,10 +3,66 @@
 
 #Michelle
 
- Date :
- Tool Used :
- Prompt:
- How I used the output :
+   Date: 07–08 October 2026
+   Tool Used: ChatGPT
+   Prompt: "How do I pass the user's categories and transactions between my Category, Transactions, and Home components in React, and how do import icons from lucide-react?"
+   Files Affected: hydra/src/App.jsx, hydra/src/Components/category.jsx, hydra/src/Components/Transactions.jsx, hydra/src/Components/navbar.jsx
+   How I Used It: I learned how to pass state and handler props down from App.jsx to my components and how to import named icons from lucide-react alongside selectable category emoji symbols.
+
+   Date: 15 October 2026 & 19 October 2026
+   Tool Used: ChatGPT
+   Prompt: "How do I set up an Express backend with a local PGlite database in Node.js and create tables and API requests for Cash, Bank, and Savings accounts, categories, transactions, and budgets?"
+   Files Affected: backend/database.js, backend/index.js
+   How I Used It: I used the PGlite initialization syntax to set up backend/database.js and wrote the SQL tables and Express CRUD routes in
+   backend/index.js, including calculating account balances from opening_balance plus income minus expenses.
+
+    Prompt: "Can you run the app on localhost so I can test it out? When starting the backend, PGlite fails with: FATAL: could not open directory pg_notify': No such file or directory."
+    What Chat gpt provided: Explained that my local backend/hydra-data folder was corrupted and missing PostgreSQL subdirectories, and that deleting hydra-
+    data lets PGlite initialize a clean database.
+    What I did: Deleted the corrupted hydra-data folder, added backend/hydra-data/ to .gitignore, and tested both servers on http://localhost:5173 and http://localhost:3001.
+
+
+  Date: 21 October 2026
+  Tool Used: ChatGPT
+  Prompt: "How do I connect my React frontend to the Express backend on port 3001 using fetch without CORS errors, and map the database fields to my
+  React state?"
+  Files Affected: hydra/vite.config.js, hydra/src/services/hydraApi.js, hydra/src/services/mapping.js, hydra/src/App.jsx
+  How I Used It: I configured the /api proxy in vite.config.js, created hydraApi.js for API requests, and wrote mapping.js to convert the backend database rows into the format used by our frontend components.
+
+   Date: 22 October 2026
+   Tool Used: ChatGPT
+   Prompt: "How do I use React Router so the navbar stays visible while switching between pages (/dashboard, /accounts, /budgets, /transactions,
+  /categories, /analytics, /goals, /profile), and how do I connect the savings_goals table to the backend?"
+  Files Affected: hydra/src/main.jsx, hydra/src/Components/HydraLayout.jsx, hydra/src/Components/navbar.jsx, hydra/src/App.jsx, backend/database.js,backend/index.js
+  How I Used It: I wrapped the app in <BrowserRouter>, created HydraLayout.jsx with <Outlet /> so the navbar stays visible across routes, and connected the Savings Goals CRUD handlers in App.jsx to /api/goals.
+
+  Date: 22 October 2026
+  Tool Used: ChatGPT
+  Prompt: "Look through this codebase and review errors. Also, when I run the backend on localhost, PGlite fails with 'could not open directory pg_notify', and can you remove the default picture for a profile and leave just an icon on the dashboard and edit the README on how to run the app?"
+  Files Affected: hydra/src/Components/home.jsx, hydra/src/Components/Profile.jsx, hydra/src/Components/navbar.jsx, hydra/src/Components/SavingsGoals.jsx, .gitignore, README.md
+  How I Used It: I fixed the double-counted balance and Money Out calculation in home.jsx, fixed the NaN% check in SavingsGoals.jsx, replaced the default profile picture with the User icon from lucide-react, deleted the corrupted backend/hydra-data folder (and added it to .gitignore), and updated README.md with clear steps to run the backend and frontend.
+
+   Prompt: "Look through this codebase, review errors and any merge conflicts, and help me fix the calculation bugs."
+   What AI provided: Pointed out that the dashboard balance was double-counting transactions on top of the backend-calculated balance, and that NaN% appeared on savings goals when targetAmount was 0.
+   What I did: Fixed the balance and Money Out calculations in home.jsx and added a target > 0 check in SavingsGoals.jsx.
+
+  Date: 23 October 2026
+   Tool Used: ChatGPT
+   Prompt: "On the budgets page remove the set category budget button and when I delete a category on that page it must also delete that category on the categories page as well as update it. Also on the transactions page I want to add an income amount that updates my accounts page without asking for a category, and remove the duplicate account type text under the balance on the accounts page."
+   Files Affected: hydra/src/Components/Table.jsx, hydra/src/Components/Transactions.jsx, hydra/src/Components/Accounts.jsx, hydra/src/App.jsx,hydra/src/services/mapping.js
+  How I Used It: I removed the extra button on Table.jsx, synced handleUpdateBudget, handleUpdateCategory, and handleDeleteBudget in App.jsx, updated Transactions.jsx to hide the Category field when Income is selected while updating the chosen account's balance, and removed the duplicate account type badge on Accounts.jsx.
+
+  Date: 23 October 2026
+  Tool Used: ChatGPT
+  Prompt: "How do I fix 'Your local changes to hydra/yarn.lock would be overwritten by merge' and 'fatal: main does not appear to be a git repository'
+  when pulling? Also how do I comment in CSS and why is // not turning green inside my JSX files?"
+  Files Affected: Local Git repository & code comments across .jsx and .css files
+  How I Used It: I removed the conflicting local yarn.lock file, ran git pull origin main to sync my VS Code workspace, and used {/* ... */} inside JSX
+  markup and /* ... */ in CSS when writing my code comments.
+
+   Prompt: "On the transactions page I want to be able to add an income amount and it should update my accounts page depending on where the money came from. When I select income it must not ask me for a category."
+  What AI provided: Showed how to hide the category dropdown when type === 'income' and send category_id: null with the chosen account_id to the backend.
+  What I did: Updated Transactions.jsx and mapping.js so selecting Income hides the category field, displays +R in green, and automatically adds the amount to the chosen account on the Accounts page.
 
 
  #Ashleigh 
