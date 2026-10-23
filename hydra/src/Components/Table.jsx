@@ -21,7 +21,7 @@ const BudgetTable = ({
 
   const expenditureCategories = categories.filter(c => c.type === 'expenditure')
 
-  // get rows from categories and match with budgets so both pages stay synced
+  // getting rows from categories and match with budgets so both pages stay synced
   const budgetRows = expenditureCategories.map((category) => {
     const matchingBudget = budgets.find(
       b => String(b.categoryId) === String(category.id) || b.categoryName === category.name
@@ -64,7 +64,7 @@ const BudgetTable = ({
   const totalSpent = budgetRows.reduce((sum, r) => sum + r.actualSpent, 0)
   const totalRemaining = totalPlanned - totalSpent
 
-  // handle updating budget and category together
+  // handling updating budget and category together
   const handleUpdate = (e) => {
     e.preventDefault()
     if (!editingBudget) return
@@ -101,7 +101,7 @@ const BudgetTable = ({
           </div>
         </div>
 
-        {/* Planned vs Actual Table */}
+        {/* My budget vs money spent */}
         <div className="hydra-table-container">
           <table className="hydra-data-table">
             <thead>
