@@ -174,7 +174,7 @@ const BudgetTable = ({
           </table>
         </div>
 
-        {/* EDIT BUDGET MODAL */}
+        {/* EDIT BUDGET */}
         {editingBudget && (
           <div className="modal-overlay">
             <div className="modal-content">

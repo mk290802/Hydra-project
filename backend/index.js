@@ -446,20 +446,18 @@ app.put('/api/accounts/:id', async (req, res) => {
         a.type,
         a.opening_balance,
         a.opening_balance
-          + COALESCE(
-              SUM(
-                CASE
-                  WHEN t.type = 'income' THEN t.amount
-                  WHEN t.type = 'expense' THEN -t.amount
-                  ELSE 0
-                END
-              ), 0
-            ) AS balance
-      FROM accounts a
-      LEFT JOIN transactions t ON t.account_id = a.id
-      WHERE a.id = $1
-      GROUP BY a.id, a.type, a.opening_balance
-    `, [id])
+         + COALESCE(
+        SUM(
+        CASE
+        WHEN t.type = 'income' THEN t.amount
+        WHEN t.type = 'expense' THEN -t.amount
+        ELSE 0
+        END), 0) 
+        AS balance
+        FROM accounts a
+        LEFT JOIN transactions t ON t.account_id = a.id
+        WHERE a.id = $1
+        GROUP BY a.id, a.type, a.opening_balance`, [id])
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Account not found' })
@@ -512,20 +510,19 @@ app.get('/api/transactions', async (req, res) => {
   try {
     const result = await db.query(`
       SELECT
-        t.id,
-        t.type,
-        t.amount,
-        t.date,
-        t.category_id,
-        c.name AS category_name,
-        t.account_id,
-        a.type AS account_type,
-        t.description
+      t.id,
+      t.type,
+      t.amount,
+      t.date,
+      t.category_id,
+      c.name AS category_name,
+      t.account_id,
+      a.type AS account_type,
+      t.description
       FROM transactions t
       LEFT JOIN categories c ON c.id = t.category_id
       LEFT JOIN accounts a ON a.id = t.account_id
-      ORDER BY t.date DESC, t.id DESC
-    `)
+      ORDER BY t.date DESC, t.id DESC `)
 
     res.json(result.rows)
   } catch (error) {
@@ -557,8 +554,7 @@ app.get('/api/transactions/:id', async (req, res) => {
       FROM transactions t
       LEFT JOIN categories c ON c.id = t.category_id
       LEFT JOIN accounts a ON a.id = t.account_id
-      WHERE t.id = $1
-    `, [id])
+      WHERE t.id = $1 `, [id])
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Transaction not found' })
@@ -736,11 +732,11 @@ app.put('/api/transactions/:id', async (req, res) => {
     const result = await db.query(`
       UPDATE transactions
       SET type = $1,
-          amount = $2,
-          date = $3::date,
-          category_id = $4,
-          account_id = $5,
-          description = $6
+      amount = $2,
+      date = $3::date,
+      category_id = $4,
+      account_id = $5,
+      description = $6
       WHERE id = $7
       RETURNING *
     `, [
@@ -802,11 +798,11 @@ app.get('/api/budgets', async (req, res) => {
   try {
     const result = await db.query(`
       SELECT
-        b.id,
-        b.category_id,
-        c.name AS category_name,
-        b.month,
-        b.planned_amount
+      b.id,
+      b.category_id,
+      c.name AS category_name,
+      b.month,
+      b.planned_amount
       FROM budgets b
       JOIN categories c ON c.id = b.category_id
       ORDER BY b.month DESC, c.name
@@ -935,8 +931,8 @@ app.put('/api/budgets/:id', async (req, res) => {
     const result = await db.query(`
       UPDATE budgets
       SET category_id = COALESCE($1, category_id),
-          month = COALESCE($2::date, month),
-          planned_amount = COALESCE($3, planned_amount)
+      month = COALESCE($2::date, month),
+      planned_amount = COALESCE($3, planned_amount)
       WHERE id = $4
       RETURNING *
     `, [
@@ -1000,19 +996,15 @@ app.get('/api/summary', async (req, res) => {
   try {
     const result = await db.query(`
       SELECT
-        COALESCE(SUM(
-          CASE
-            WHEN type = 'income' THEN amount
-            ELSE 0
-          END
-        ), 0) AS total_income,
-
-        COALESCE(SUM(
-          CASE
-            WHEN type = 'expense' THEN amount
-            ELSE 0
-          END
-        ), 0) AS total_expenses
+      COALESCE(SUM(
+      CASE
+      WHEN type = 'income' THEN amount
+      ELSE 0
+      END), 0) 
+      AS total_income,
+      COALESCE(SUM(CASE WHEN type = 'expense' THEN amount
+      ELSE 0
+      END), 0) AS total_expenses
 
       FROM transactions
     `)
@@ -1044,17 +1036,16 @@ app.get('/api/summary/budgets', async (req, res) => {
         b.month,
         b.planned_amount,
         COALESCE(SUM(
-          CASE
-            WHEN t.type = 'expense' THEN t.amount
-            ELSE 0
-          END
-        ), 0) AS actual_spending,
-        b.planned_amount - COALESCE(SUM(
-          CASE
-            WHEN t.type = 'expense' THEN t.amount
-            ELSE 0
-          END
-        ), 0) AS remaining
+        CASE WHEN t.type = 'expense' THEN t.amount
+        ELSE 0
+        END
+        ), 0) 
+        AS actual_spending,b.planned_amount - COALESCE(SUM(
+        CASE WHEN t.type = 'expense' THEN t.amount
+        ELSE 0
+        END
+        ), 0)
+       AS remaining
       FROM budgets b
       JOIN categories c ON c.id = b.category_id
       LEFT JOIN transactions t
@@ -1301,16 +1292,15 @@ app.get('/api/reports/category-spending', async (req, res) => {
   try {
     const result = await db.query(`
       SELECT
-        c.name AS category,
-        COALESCE(SUM(t.amount), 0) AS amount
+      c.name AS category,
+      COALESCE(SUM(t.amount), 0) AS amount
       FROM categories c
       LEFT JOIN transactions t
-        ON t.category_id = c.id
-        AND t.type = 'expense'
-        AND t.date >= DATE_TRUNC('month', CURRENT_DATE)::date
-        AND t.date < (
-          DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'
-        )::date
+      ON t.category_id = c.id
+      AND t.type = 'expense'
+      AND t.date >= DATE_TRUNC('month', CURRENT_DATE)::date
+      AND t.date < (
+      DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month')::date
       GROUP BY c.id, c.name
       ORDER BY c.name
     `)
