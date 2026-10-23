@@ -20,7 +20,7 @@ const SavingsGoals = ({
   onContributeGoal,
   pageNav
 }) => {
-  // Modal states for creating a goal, editing, and updating saved amount
+  // states for creating a goal, editing, and updating saved amount
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingGoal, setEditingGoal] = useState(null)
   const [loggingGoal, setLoggingGoal] = useState(null)
@@ -86,7 +86,7 @@ const SavingsGoals = ({
     setLogAmount('')
   }
 
-  // Summary totals for savings goals
+  // totals for savings goals
   const totalTarget = goals.reduce((sum, g) => sum + Number(g.targetAmount), 0)
   const totalSaved = goals.reduce((sum, g) => sum + Number(g.currentAmount), 0)
 
@@ -126,7 +126,7 @@ const SavingsGoals = ({
 
         </div>
 
-        {/* Display all my savings goals in a card grid */}
+        {/* Display all my savings goals */}
         <div className="goals-grid">
           {goals.map((g) => {
             const percent = Number(g.targetAmount) > 0
@@ -212,7 +212,7 @@ const SavingsGoals = ({
           })}
         </div>
 
-        {/* Modal to Create New Goal */}
+        {/* Create New Goal */}
         {showAddModal && (
           <div className="modal-overlay">
             <div className="modal-content">
@@ -283,7 +283,7 @@ const SavingsGoals = ({
           </div>
         )}
 
-        {/* Modal to Edit Goal */}
+        {/* Edit Goal */}
         {editingGoal && (
           <div className="modal-overlay">
             <div className="modal-content">
@@ -342,7 +342,7 @@ const SavingsGoals = ({
           </div>
         )}
 
-        {/* Modal to Log Savings Progress */}
+        {/* Log Savings Progress */}
         {loggingGoal && (
           <div className="modal-overlay">
             <div className="modal-content">

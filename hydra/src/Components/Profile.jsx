@@ -94,7 +94,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
 
         {/* Profile Layout */}
         <div className="profile-grid">
-          {/* Avatar / Photo Management */}
+        
           <div className="profile-photo-column">
             <div className="profile-avatar-wrapper">
               {formData.photoUrl ? (
@@ -144,7 +144,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
             </p>
           </div>
 
-          {/* User Details & Edit Panel */}
+          {/* User Details & Editing*/}
           <div className="profile-details-column">
             {isEditing ? (
               <form onSubmit={handleSave} className="profile-edit-card">
@@ -191,7 +191,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
                   </div>
                 </div>
 
-                {/* Delete Account Section */}
+                {/* Delete Account Part */}
                 <div className="delete-account-section" style={{ paddingTop: '18px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
                   <h4 style={{ color: '#f87171', margin: '0 0 6px 0', fontSize: '14px', fontWeight: 600 }}>Delete Account</h4>
                   <p style={{ fontSize: '12.5px', color: '#94a3b8', margin: '0 0 14px 0' }}>
