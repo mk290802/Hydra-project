@@ -6,3 +6,6 @@ backend/hydra-data-backup/
 dist/
 *.log
 .DS_Store
+
+hydra/dist/
+*.bundle
