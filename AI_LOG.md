@@ -71,13 +71,10 @@
  
 23 October 2026 — I used AI to help me troubleshoot Git pull divergence, resolve an interactive rebase on the main branch, understand how to continue after resolving conflicts, and investigate why the backend directory could not be found.
 
-21 October 2026 — I used AI to help me write R code for Exercise 17, specifically using rlang::englue() to create a label variable inside the histogram1 function.
 
 21 October 2026 — I used AI to help me correct my React code involving useState, arrays of objects, the .map() method, displaying names, and adding new names to a list.
 
 21 October 2026 — I used AI to help me understand JavaScript and React form handling, including preventDefault(), form submissions, event handlers, and adding objects to an array in my Phonebook application.
-
-20 October 2026 — I used AI to help me understand R and tidyverse functions, including group_by(), summarize(), .groups = "drop", and how to match functions with their correct behaviour.
 
 19 October 2026 — I used AI to help me divide the development tasks for my budgeting application among four group members, covering category management, accounts, transactions, and budgets.
 
@@ -102,6 +99,12 @@
 13 October 2026 — I used AI to troubleshoot a Yarn PowerShell execution-policy error and resolve issues with my development environment.
 
 13 October 2026 — I used AI to help me understand Git Bash and how to work with my development projects in Visual Studio Code.
+
+13 October 2026 
+Tool Used: ChatGPT
+Prompt: "How do I make a bar graph in React using Recharts that groups my expenditure transactions by category, sorts them from highest to lowest amount spent in Rands (R), and gives each bar a different colour?"
+ 
+How I Used It: I used the Recharts example to learn how <ResponsiveContainer>, <BarChart>, <XAxis>, <YAxis>, <Tooltip>, and <Cell> work. I then learnt about the useMemo logic  to filter for expenditure transactions, sum up the amounts per categoryName, sort the categories from highest to lowest so the Top Expense Category card shows at the top, and format the Y-axis and tooltip values with R.
 
 
 
