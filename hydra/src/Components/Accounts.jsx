@@ -43,12 +43,10 @@ const Accounts = ({
     balance: '',
   })
 
- const displayedAccounts = accounts
+  const displayedAccounts = accounts
 
   const totalBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0)
 
-  // Handle adding a new bank account or cash 
-  
   // Handle adding a new account
   const handleCreateAccount = (e) => {
     e.preventDefault()
@@ -72,7 +70,6 @@ const Accounts = ({
     })
   }
 
-  
   // Handle updating an individual account
   const handleUpdateAccount = (e) => {
     e.preventDefault()
@@ -86,16 +83,12 @@ const Accounts = ({
     setEditingAccount(null)
   }
 
-
   return (
     <div className="hydra-page-container">
-  
-
       <div className="hydra-content-wrapper">
         <div className="page-header-row">
           <div>
             <h1 className="hydra-page-title">Accounts</h1>
-           
           </div>
           <div className="header-actions">
             <button
@@ -120,74 +113,69 @@ const Accounts = ({
         </div>
 
         {/* List of Bank Accounts and Cash */}
-       
-<div className="accounts-grid">
-  {displayedAccounts.map((account) => {
-    const Icon = accountTypeIcons[account.type] || Wallet
+        <div className="accounts-grid">
+          {displayedAccounts.map((account) => {
+            const Icon = accountTypeIcons[account.type] || Wallet
 
-    return (
-      <div
-        key={account.id}
-        className="account-card"
-        style={{ borderTop: `4px solid ${DEFAULT_ACCOUNT_COLOR}` }}
-      >
-        <div className="acc-card-header">
-          <div
-            className="acc-badge-icon"
-            style={{
-              background: `${DEFAULT_ACCOUNT_COLOR}25`,
-              color: DEFAULT_ACCOUNT_COLOR,
-            }}
-          >
-            <Icon size={20} />
-          </div>
+            return (
+              <div
+                key={account.id}
+                className="account-card"
+                style={{ borderTop: `4px solid ${DEFAULT_ACCOUNT_COLOR}` }}
+              >
+                <div className="acc-card-header">
+                  <div
+                    className="acc-badge-icon"
+                    style={{
+                      background: `${DEFAULT_ACCOUNT_COLOR}25`,
+                      color: DEFAULT_ACCOUNT_COLOR,
+                    }}
+                  >
+                    <Icon size={20} />
+                  </div>
 
-          <div className="acc-card-titles">
-            <h3 className="acc-name">{account.name || account.type}</h3>
-          </div>
+                  <div className="acc-card-titles">
+                    <h3 className="acc-name">{account.name || account.type}</h3>
+                  </div>
 
-          <div className="acc-actions">
-            <button
-              type="button"
-              className="icon-btn"
-              title="Edit account"
-              onClick={() =>
-                setEditingAccount({
-                  ...account,
-                  opening_balance: String(account.opening_balance ?? 0),
-                })
-              }
-            >
-              <Edit2 size={15} />
-            </button>
+                  <div className="acc-actions">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      title="Edit account"
+                      onClick={() =>
+                        setEditingAccount({
+                          ...account,
+                          opening_balance: String(account.opening_balance ?? 0),
+                        })
+                      }
+                    >
+                      <Edit2 size={15} />
+                    </button>
 
-            <button
-              type="button"
-              className="icon-btn danger"
-              title="Delete account"
-              onClick={() => onDeleteAccount(account.id)}
-            >
-              <Trash2 size={15} />
-            </button>
-          </div>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      title="Delete account"
+                      onClick={() => onDeleteAccount(account.id)}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="acc-balance-section">
+                  <div className="balance-amount positive">
+                    R{Number(account.balance || 0).toLocaleString('en-ZA', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
-
-        <div className="acc-balance-section">
-          <div className="balance-amount positive">
-            R{Number(account.balance || 0).toLocaleString('en-ZA', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </div>
-        </div>
-
-        <div className="acc-footer-info">
-          <span className="badge-tag">{account.type}</span>
-        </div>
-      </div>
-    )
-  })}
-</div>
 
         {/* Modal to Add an Account */}
         {showAddModal && (
@@ -215,7 +203,6 @@ const Accounts = ({
                       <option value="Savings">Savings</option>
                     </select>
                   </div>
-
                 </div>
 
                 <div className="form-group">
@@ -248,7 +235,7 @@ const Accounts = ({
           <div className="modal-overlay">
             <div className="modal-content">
               <div className="modal-header">
-               <h3>Edit {editingAccount.name || editingAccount.type} Account</h3>
+                <h3>Edit {editingAccount.name || editingAccount.type} Account</h3>
                 <button type="button" className="close-btn" onClick={() => setEditingAccount(null)}>
                   <X size={18} />
                 </button>
@@ -263,12 +250,12 @@ const Accounts = ({
                       step="0.01"
                       required
                       value={editingAccount.opening_balance}
-onChange={(e) =>
-  setEditingAccount({
-    ...editingAccount,
-    opening_balance: e.target.value,
-  })
-}
+                      onChange={(e) =>
+                        setEditingAccount({
+                          ...editingAccount,
+                          opening_balance: e.target.value,
+                        })
+                      }
                     />
                   </div>
                 </div>
