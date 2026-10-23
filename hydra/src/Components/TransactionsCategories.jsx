@@ -70,6 +70,7 @@ const TransactionsCategories = ({
             onDeleteTransaction={onDeleteTransaction}
             pageNav={pageNav}
           />
+      
         ) : (
           <AddCategory
             embedded={true}
