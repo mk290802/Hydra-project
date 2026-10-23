@@ -32,6 +32,8 @@ npm run dev
 # Differences from our initial BRD
 
  1.  Original: Monitor weekly allowance spending:
-     What we changed: We implemented budgets on a monthly basis , while still recording exact dates on every transaction so users can check what they spent on         any day or week.
+     What we changed: We implemented budgets on a monthly basis , while still recording exact dates on every transaction so users can check what they spent on         any day or week. Thats why there is not a button for it
  2. Welcome page instead of Full Password Login:
     We initially tried to do  a login screen.We failed to integrate it into our app and make it work so we decided to remove it, we replaced full authentication      with a simpler welcome  screen where the user sets their name and can manage or reset their profile and data from the Profile page.
+    3. We changed the color because we struggle to get a ombre effect and thought a solid colour would be better. 
+    
