@@ -21,7 +21,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
   const [saveSuccess, setSaveSuccess] = useState(false)
   const fileInputRef = useRef(null)
 
-  // Handle uploading a custom profile picture
+  // Handling uploading a custom profile picture
   const handlePhotoUpload = (e) => {
     const file = e.target.files?.[0]
     if (file) {
@@ -43,7 +43,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
     }
   }
 
-  // Reset back to default icon
+  // Reset back to default profile icon
   const handleResetPhoto = () => {
     const updated = { ...formData, photoUrl: '' }
     setFormData(updated)
@@ -51,7 +51,7 @@ const Profile = ({ profile, onUpdateProfile, onDeleteProfile, pageNav }) => {
     triggerSaveNotice()
   }
 
-  // Save updated profile data
+  // Save users updated profile data
   const handleSave = (e) => {
     e.preventDefault()
     onUpdateProfile(formData)
