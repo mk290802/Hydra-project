@@ -102,7 +102,7 @@ const Accounts = ({
           </div>
         </div>
 
-        {/* Total Account Balance */}
+        //total balance 
         <div className="stats-row">
           <div className="stat-card">
             <span className="stat-label">Total Across All Accounts</span>
