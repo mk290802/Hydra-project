@@ -127,6 +127,10 @@ How I Used It: I used the Recharts example to learn how <ResponsiveContainer>, <
   How I used the output: Following the instructions as guidlines, I was able to link everything. 
 
   #Xola
+Date: 13 October 2026 & 14 October 2026
+Tool Used: Claude
+Prompt: I would like to add a percentage tracker to my savings goal tracker and add more advanced features to it
+How I used the output: It expanded the code I had and made it possible to add extra savings and increased the UX design. It also added to its styling and made the function more complex and uniform. 
 
 Date: 14 October 2026
 Tool Used: DeepSeek
