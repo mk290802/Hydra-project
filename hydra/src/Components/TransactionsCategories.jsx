@@ -37,7 +37,7 @@ const TransactionsCategories = ({
           </div>
         </div>
 
-        {/* Tab Switcher */}
+        {/* Switching tabs */}
         <div className="category-tabs-bar" style={{ marginBottom: '24px' }}>
           <button
             type="button"
@@ -57,7 +57,7 @@ const TransactionsCategories = ({
           </button>
         </div>
 
-        {/* Embedded Sub-Component */}
+        {/*  Sub-Component */}
         {activeTab === 'transactions' ? (
           <Transactions
             embedded={true}
