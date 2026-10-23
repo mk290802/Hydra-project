@@ -1,19 +1,13 @@
-# AI Declaration — Development Project (348)
+# AI Declaration
 
-- **Group**: 1G
-- **Project**: Hydra Budgeting Application
-- **Date**: 23 October 2026
+- Group: 1G
+- Date: 23 October 2026
 
-## Declaration of AI Use
+We declare that AI was used as a supporting tool to assist us with our project.We aknowledge the use of AI tools transparently and in accordance with the academic integrity guidelines and requirements provided by our institution.The tools assisted us with understanding concepts,generating ideas,fixing code errors and explaining errors and improving the structure of our work.
 
-We, the members of Group 1G, declare that:
 
-1. Where generative AI tools (such as ChatGPT) were used during the development of this project, they were used as a support tool for debugging errors, understanding library syntax (such as PGlite, Recharts, and jsPDF), and troubleshooting Git/environment issues.
-2. All AI interactions and the ways we adapted or modified the suggestions are documented in [`AI_LOG.md`](./AI_LOG.md).
-3. We have reviewed, tested, and understood all code committed to this repository, and we take full responsibility for the functionality and integrity of our submission.
-
-## Group Members
-- Michelle Kajese (`26776715@sun.ac.za`)
-- Ashleigh Henn (`ashleighhenn101@gmail.com`)
-- BomiKha (`27953459@sun.ac.za`)
-- Xola Asanda Ndzube (`27366596@sun.ac.za`)
+# Group Members
+- Michelle Kajese (26776715)
+- Ashleigh Henn (28646312)
+- BomiKha (27953459)
+- Xola Asanda Ndzube (27366596)
