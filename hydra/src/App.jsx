@@ -462,20 +462,21 @@ const handleUpdateProfile = (updatedProfile) => {
   const handleUpdateCategory = async (updatedCategory) => {
     try {
       setError('')
+      const newBudgetAmount = Number(
+        updatedCategory.defaultBudget ?? updatedCategory.budget ?? 0
+      )
 
       const result = await apiRequest(
         `/categories/${updatedCategory.id}`,
         {
           method: 'PUT',
-       body: JSON.stringify({
-  name: updatedCategory.name,
-  symbol: updatedCategory.symbol,
-  type: updatedCategory.type,
-  color: updatedCategory.color,
-  budget: Number(
-    updatedCategory.defaultBudget ?? updatedCategory.budget ?? 0
-  ),
-}),
+          body: JSON.stringify({
+            name: updatedCategory.name,
+            symbol: updatedCategory.symbol,
+            type: updatedCategory.type,
+            color: updatedCategory.color,
+            budget: newBudgetAmount,
+          }),
         }
       )
 
@@ -488,6 +489,52 @@ const handleUpdateProfile = (updatedProfile) => {
           category.id === savedCategory.id ? savedCategory : category
         )
       )
+
+      // also update the budget on the budgets page so they match
+      const existingBudget = budgets.find(
+        (b) => String(b.categoryId) === String(savedCategory.id)
+      )
+
+      if (existingBudget) {
+        const budgetResult = await apiRequest(
+          `/budgets/${existingBudget.id}`,
+          {
+            method: 'PUT',
+            body: JSON.stringify({
+              category_id: Number(savedCategory.id),
+              planned_amount: newBudgetAmount,
+            }),
+          }
+        )
+        const savedBudget = {
+          ...toFrontendBudget(unwrap(budgetResult, 'budget')),
+          categoryName: savedCategory.name,
+        }
+        setBudgets((previous) =>
+          previous.map((b) =>
+            b.id === savedBudget.id ? savedBudget : b
+          )
+        )
+      } else if (newBudgetAmount > 0) {
+        const now = new Date()
+        const month = `${now.getFullYear()}-${String(
+          now.getMonth() + 1
+        ).padStart(2, '0')}-01`
+
+        const budgetResult = await apiRequest('/budgets', {
+          method: 'POST',
+          body: JSON.stringify({
+            category_id: Number(savedCategory.id),
+            month,
+            planned_amount: newBudgetAmount,
+          }),
+        })
+        const savedBudget = {
+          ...toFrontendBudget(unwrap(budgetResult, 'budget')),
+          categoryName: savedCategory.name,
+        }
+        setBudgets((previous) => [...previous, savedBudget])
+      }
     } catch (err) {
       setError(err.message || 'Could not update the category.')
     }
@@ -554,38 +601,97 @@ const handleUpdateProfile = (updatedProfile) => {
   const handleUpdateBudget = async (updatedBudget) => {
     try {
       setError('')
+      const newLimit = Number(updatedBudget.monthlyLimit)
+      const catId = updatedBudget.categoryId
+      const month =
+        updatedBudget.month ||
+        `${new Date().getFullYear()}-${String(
+          new Date().getMonth() + 1
+        ).padStart(2, '0')}-01`
 
-      const result = await apiRequest(
-        `/budgets/${updatedBudget.id}`,
-        {
+      const existingBudget = budgets.find(
+        (b) =>
+          String(b.id) === String(updatedBudget.id) ||
+          String(b.categoryId) === String(catId)
+      )
+
+      if (existingBudget) {
+        const result = await apiRequest(
+          `/budgets/${existingBudget.id}`,
+          {
+            method: 'PUT',
+            body: JSON.stringify({
+              category_id: Number(catId),
+              month,
+              planned_amount: newLimit,
+            }),
+          }
+        )
+
+        const savedBudget = {
+          ...toFrontendBudget(unwrap(result, 'budget')),
+          categoryName: updatedBudget.categoryName,
+        }
+
+        setBudgets((previous) =>
+          previous.map((budget) =>
+            budget.id === savedBudget.id ? savedBudget : budget
+          )
+        )
+      } else {
+        const result = await apiRequest('/budgets', {
+          method: 'POST',
+          body: JSON.stringify({
+            category_id: Number(catId),
+            month,
+            planned_amount: newLimit,
+          }),
+        })
+
+        const savedBudget = {
+          ...toFrontendBudget(unwrap(result, 'budget')),
+          categoryName: updatedBudget.categoryName,
+        }
+
+        setBudgets((previous) => [...previous, savedBudget])
+      }
+
+      // update the category budget too so the categories page stays in sync
+      if (catId) {
+        const catResult = await apiRequest(`/categories/${catId}`, {
           method: 'PUT',
           body: JSON.stringify({
-            category_id: Number(updatedBudget.categoryId),
-            month:
-              updatedBudget.month ||
-              `${new Date().getFullYear()}-${String(
-                new Date().getMonth() + 1
-              ).padStart(2, '0')}-01`,
-            planned_amount: Number(updatedBudget.monthlyLimit),
+            name: updatedBudget.categoryName,
+            budget: newLimit,
           }),
-        }
-      )
+        })
 
-      const savedBudget = toFrontendBudget(
-        unwrap(result, 'budget')
-      )
-
-      setBudgets((previous) =>
-        previous.map((budget) =>
-          budget.id === savedBudget.id ? savedBudget : budget
+        const savedCategory = toFrontendCategory(
+          unwrap(catResult, 'category')
         )
-      )
+
+        setCategories((previous) =>
+          previous.map((category) =>
+            category.id === savedCategory.id ? savedCategory : category
+          )
+        )
+      }
     } catch (err) {
       setError(err.message || 'Could not update the budget.')
     }
   }
 
-  const handleDeleteBudget = async (budgetId) => {
+  // deleting a budget also deletes its category
+  const handleDeleteBudget = async (budgetId, categoryId) => {
+    const targetCategoryId =
+      categoryId ||
+      budgets.find((b) => String(b.id) === String(budgetId))?.categoryId
+
+    if (targetCategoryId) {
+      await handleDeleteCategory(targetCategoryId)
+      return
+    }
+
     try {
       setError('')
       await apiRequest(`/budgets/${budgetId}`, {
