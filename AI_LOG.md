@@ -69,7 +69,28 @@
 
   #Xola
 
-   Date :
-   Tool Used :
-   Prompt:
-   How I used the output :
+Date: 14 October 2026
+Tool Used: DeepSeek
+Prompt: My icons are not linking to each other on my home page, and my categories page so please help me fix this issue.  
+How I used the output: It gave me a list of possible fixes as to what my issue might be and once, I saw the mismatch on the App.jsx and Category.jsx and fixed it. 
+ 
+Date: 14 October 2026
+Tool Used: DeepSeek
+Prompt: Please help with styling this CSS file to help create an ombre effect on our background.
+How I used the output: I used the styling notes it gave me and also the notes it had on my code to enhance its CSS. 
+
+Date: 19 October 2026
+Tool Used: Claude
+Prompt: I would like to add a working profile picture that links to my navigation bar, please help me with an example of a working profile with added features that aligns with my current code to have this work and enhance its CSS features. 
+How I used the output: It returned my current profile with added style features and made it possible to upload images from users and changed the formatting of the page.
+
+Date: 14 October 2026
+Tool Used: DeepSeek
+Prompt: Please help me fix export feature on my code as it is currently not working it its intended use.
+How I used the output: It alerted me to a coding issue I had in my code, and I fixed that while it also added new features to update the code for better functionality.
+ 
+Date: 14 October 2026
+Tool Used: Google AI studio
+Prompt: Please populate my current application with sample data and connect it to app.
+How I used the output: I connected my application to the tool, and it populated the file with dummy data and we were able to view the workings of the app before we did the backend. 
+  
