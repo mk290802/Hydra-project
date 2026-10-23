@@ -887,7 +887,7 @@ const handleDeleteProfile = async () => {
   if (!hasCompletedSetup) {
     return <Welcoming onContinue={handleContinueFromWelcome} />
   }
-
+// here we are now adding our routes 
   return (
     <Routes>
       <Route
