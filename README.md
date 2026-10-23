@@ -1,4 +1,8 @@
+<<<<<<< HEAD
  Hydra Budgeting App (Group 1G)
+=======
+cd# Hydra Budgeting App
+>>>>>>> a11b90c (structure change)
 
 # How to Run the App 
 
