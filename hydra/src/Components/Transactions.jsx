@@ -25,6 +25,7 @@ const Transactions = ({
   const [editingTx, setEditingTx] = useState(null)
 
   const defaultFormState = () => ({
+    type: 'expenditure',
     date: new Date().toISOString().split('T')[0],
     amount: '',
     accountId: accounts[0]?.id || '',
@@ -34,22 +35,26 @@ const Transactions = ({
 
   const [formData, setFormData] = useState(defaultFormState())
 
-  // create a new transaction
+  // create a new transaction (expense or income)
   const handleCreate = (e) => {
     e.preventDefault()
     if (!formData.amount || !formData.description.trim()) return
 
-    const selectedAcc = accounts.find(a => a.id === formData.accountId) || accounts[0]
-    const selectedCat = categories.find(c => c.id === formData.categoryId) || categories[0]
+    const isIncome = formData.type === 'income'
+    const selectedAcc = accounts.find(a => String(a.id) === String(formData.accountId)) || accounts[0]
+    const selectedCat = isIncome
+      ? null
+      : (categories.find(c => String(c.id) === String(formData.categoryId)) || categories[0])
 
     const newTx = {
       id: `tx-${Date.now()}`,
+      type: isIncome ? 'income' : 'expenditure',
       date: formData.date,
       amount: Number(formData.amount),
       accountId: selectedAcc?.id || '',
       accountName: selectedAcc ? (selectedAcc.name || selectedAcc.type) : 'Unassigned',
-      categoryId: selectedCat?.id || '',
-      categoryName: selectedCat?.name || 'Unassigned',
+      categoryId: isIncome ? '' : (selectedCat?.id || ''),
+      categoryName: isIncome ? 'Income' : (selectedCat?.name || 'Unassigned'),
       description: formData.description.trim(),
     }
 
@@ -63,13 +68,19 @@ const Transactions = ({
     e.preventDefault()
     if (!editingTx) return
 
-    const selectedAcc = accounts.find(a => a.id === editingTx.accountId) || accounts[0]
-    const selectedCat = categories.find(c => c.id === editingTx.categoryId) || categories[0]
+    const isIncome = editingTx.type === 'income'
+    const selectedAcc = accounts.find(a => String(a.id) === String(editingTx.accountId)) || accounts[0]
+    const selectedCat = isIncome
+      ? null
+      : (categories.find(c => String(c.id) === String(editingTx.categoryId)) || categories[0])
 
     onUpdateTransaction({
       ...editingTx,
+      type: isIncome ? 'income' : 'expenditure',
+      accountId: selectedAcc?.id || editingTx.accountId || '',
       accountName: selectedAcc ? (selectedAcc.name || selectedAcc.type) : (editingTx.accountName || 'Unassigned'),
-      categoryName: selectedCat?.name || editingTx.categoryName || 'Unassigned',
+      categoryId: isIncome ? '' : (selectedCat?.id || editingTx.categoryId || ''),
+      categoryName: isIncome ? 'Income' : (selectedCat?.name || editingTx.categoryName || 'Unassigned'),
       amount: Number(editingTx.amount),
     })
     setEditingTx(null)
@@ -77,12 +88,13 @@ const Transactions = ({
 
   // export helper
   const buildExportRows = () => {
-    const headers = ['Date', 'Amount (R)', 'Account', 'Category', 'Description']
+    const headers = ['Date', 'Type', 'Amount (R)', 'Account', 'Category', 'Description']
     const rows = transactions.map(t => [
       t.date || '',
+      t.type === 'income' ? 'Income' : 'Expense',
       typeof t.amount === 'number' ? t.amount : Number(t.amount) || 0,
       t.accountName || '',
-      t.categoryName || '',
+      t.type === 'income' ? '—' : (t.categoryName || ''),
       t.description || ''
     ])
     return { headers, rows }
@@ -108,8 +120,8 @@ const Transactions = ({
       headStyles: { fillColor: [41, 98, 255], textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [245, 247, 250] },
       columnStyles: {
-        1: { halign: 'right' },
-        4: { cellWidth: 180 }
+        2: { halign: 'right' },
+        5: { cellWidth: 180 }
       },
       margin: { left: 40, right: 40 }
     })
@@ -136,7 +148,10 @@ const Transactions = ({
           <button
             type="button"
             className="hydra-btn hydra-btn-primary"
-            onClick={() => setShowAddModal(true)}
+            onClick={() => {
+              setFormData(defaultFormState())
+              setShowAddModal(true)
+            }}
           >
             <PlusCircle size={16} />
             <span>Add Transaction</span>
@@ -165,45 +180,51 @@ const Transactions = ({
                 </td>
               </tr>
             ) : (
-              transactions.map((tx) => (
-                <tr key={tx.id}>
-                  <td className="mono text-muted">{tx.date}</td>
-                  <td className="font-semibold">{tx.description}</td>
-                  <td>
-                    <span className="category-pill">
-                      {tx.categoryName && tx.categoryName !== 'Unassigned'
-                        ? tx.categoryName
-                        : 'Please add a category'}
-                    </span>
-                  </td>
-                  <td className="text-muted">{tx.accountName}</td>
-                  <td style={{ textAlign: 'right' }} className="font-semibold">
-                    <span className="tx-amount expense">
-                      -R{Number(tx.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'center' }}>
-                    <div className="table-actions">
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        title="Edit Transaction"
-                        onClick={() => setEditingTx({ ...tx })}
-                      >
-                        <Edit2 size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn danger"
-                        title="Delete Transaction"
-                        onClick={() => onDeleteTransaction(tx.id)}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+              transactions.map((tx) => {
+                const isIncome = tx.type === 'income'
+                return (
+                  <tr key={tx.id}>
+                    <td className="mono text-muted">{tx.date}</td>
+                    <td className="font-semibold">{tx.description}</td>
+                    <td>
+                      <span className="category-pill">
+                        {isIncome
+                          ? 'Income'
+                          : (tx.categoryName && tx.categoryName !== 'Unassigned'
+                              ? tx.categoryName
+                              : 'Please add a category')}
+                      </span>
+                    </td>
+                    <td className="text-muted">{tx.accountName}</td>
+                    <td style={{ textAlign: 'right' }} className="font-semibold">
+                      <span className={`tx-amount ${isIncome ? 'income' : 'expense'}`}>
+                        {isIncome ? '+R' : '-R'}
+                        {Number(tx.amount).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <div className="table-actions">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          title="Edit Transaction"
+                          onClick={() => setEditingTx({ ...tx })}
+                        >
+                          <Edit2 size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn danger"
+                          title="Delete Transaction"
+                          onClick={() => onDeleteTransaction(tx.id)}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })
             )}
           </tbody>
         </table>
@@ -222,6 +243,17 @@ const Transactions = ({
 
             <form onSubmit={handleCreate} className="modal-form">
               <div className="form-group">
+                <label>Transaction Type *</label>
+                <select
+                  value={formData.type}
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                >
+                  <option value="expenditure">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </div>
+
+              <div className="form-group">
                 <label>Amount (R) *</label>
                 <input
                   type="number"
@@ -239,17 +271,17 @@ const Transactions = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Groceries at Woolworths"
+                  placeholder={formData.type === 'income' ? 'e.g. Monthly Allowance or Salary' : 'e.g. Groceries at Woolworths'}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 />
               </div>
 
-              <div className="form-row">
+              <div className={formData.type === 'income' ? '' : 'form-row'}>
                 <div className="form-group">
                   <label>Account *</label>
                   <select
-                    value={formData.accountId}
+                    value={formData.accountId || accounts[0]?.id || ''}
                     onChange={(e) => setFormData({ ...formData, accountId: e.target.value })}
                   >
                     {accounts.length === 0 ? (
@@ -264,23 +296,26 @@ const Transactions = ({
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label>Category *</label>
-                  <select
-                    value={formData.categoryId}
-                    onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                  >
-                    {categories.filter(c => c.type === 'expenditure').length === 0 ? (
-                      <option value="">No categories available (add in Categories)</option>
-                    ) : (
-                      categories
-                        .filter(c => c.type === 'expenditure')
-                        .map(c => (
-                          <option key={c.id} value={c.id}>{c.symbol} {c.name}</option>
-                        ))
-                    )}
-                  </select>
-                </div>
+                {/* only show category selector for expenses since income has no category */}
+                {formData.type !== 'income' && (
+                  <div className="form-group">
+                    <label>Category *</label>
+                    <select
+                      value={formData.categoryId || categories.find(c => c.type === 'expenditure')?.id || ''}
+                      onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+                    >
+                      {categories.filter(c => c.type === 'expenditure').length === 0 ? (
+                        <option value="">No categories available (add in Categories)</option>
+                      ) : (
+                        categories
+                          .filter(c => c.type === 'expenditure')
+                          .map(c => (
+                            <option key={c.id} value={c.id}>{c.symbol} {c.name}</option>
+                          ))
+                      )}
+                    </select>
+                  </div>
+                )}
               </div>
 
               <div className="form-group">
@@ -319,6 +354,17 @@ const Transactions = ({
 
             <form onSubmit={handleUpdate} className="modal-form">
               <div className="form-group">
+                <label>Transaction Type</label>
+                <select
+                  value={editingTx.type === 'income' ? 'income' : 'expenditure'}
+                  onChange={(e) => setEditingTx({ ...editingTx, type: e.target.value })}
+                >
+                  <option value="expenditure">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </div>
+
+              <div className="form-group">
                 <label>Amount (R)</label>
                 <input
                   type="number"
@@ -349,11 +395,11 @@ const Transactions = ({
                 />
               </div>
 
-              <div className="form-row">
+              <div className={editingTx.type === 'income' ? '' : 'form-row'}>
                 <div className="form-group">
                   <label>Account</label>
                   <select
-                    value={editingTx.accountId}
+                    value={editingTx.accountId || accounts[0]?.id || ''}
                     onChange={(e) => setEditingTx({ ...editingTx, accountId: e.target.value })}
                   >
                     {accounts.map(acc => (
@@ -364,17 +410,20 @@ const Transactions = ({
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label>Category</label>
-                  <select
-                    value={editingTx.categoryId}
-                    onChange={(e) => setEditingTx({ ...editingTx, categoryId: e.target.value })}
-                  >
-                    {categories.map(c => (
-                      <option key={c.id} value={c.id}>{c.symbol} {c.name}</option>
-                    ))}
-                  </select>
-                </div>
+                {/* hide category when editing an income transaction */}
+                {editingTx.type !== 'income' && (
+                  <div className="form-group">
+                    <label>Category</label>
+                    <select
+                      value={editingTx.categoryId || categories[0]?.id || ''}
+                      onChange={(e) => setEditingTx({ ...editingTx, categoryId: e.target.value })}
+                    >
+                      {categories.map(c => (
+                        <option key={c.id} value={c.id}>{c.symbol} {c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               <div className="modal-actions">

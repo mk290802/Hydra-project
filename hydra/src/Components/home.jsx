@@ -131,7 +131,7 @@ const Home = ({
                       </div>
                       <div>
                         <span className="recent-tx-desc">{tx.description}</span>
-                        <span className="recent-tx-meta">{tx.categoryName} • {tx.date}</span>
+                        <span className="recent-tx-meta">{isInc ? (tx.accountName || 'Income') : tx.categoryName} • {tx.date}</span>
                       </div>
                     </div>
                     <span className={`recent-tx-amount ${isInc ? 'income' : isTrf ? 'transfer' : 'expense'}`}>

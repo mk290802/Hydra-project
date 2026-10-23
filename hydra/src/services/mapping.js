@@ -30,7 +30,9 @@ export const toFrontendTransaction = (transaction) => ({
   categoryId: transaction.category_id
     ? String(transaction.category_id)
     : '',
-  categoryName: transaction.category_name ?? '',
+  categoryName:
+    transaction.category_name ??
+    (transaction.type === 'income' ? 'Income' : ''),
   accountId: transaction.account_id
     ? String(transaction.account_id)
     : '',
