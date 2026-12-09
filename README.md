@@ -1,78 +1,100 @@
 
 
-# How to Run the App 
+# Hydra – Student Personal Finance Management App
 
-# 1. Start the Backend Server
-Open a terminal in the root project folder and run:
+**Hydra** is a personal finance management web application designed specifically for university students. It was developed to address the challenges students face when managing their finances in a university environment, including tracking daily expenses, managing allowances, budgeting and monitoring savings.
 
-cd backend
+The project was developed as a university group project at Stellenbosch University.
+
+## The Problem
+
+University students often have to manage limited financial resources while balancing academic expenses, accommodation, food, transport and everyday spending. Keeping track of where money goes and ensuring that spending stays within a budget can be challenging.
+
+We identified an opportunity to develop a simple, centralised platform that would help students understand their spending habits, manage their money and make more informed financial decisions.
+
+## Key Features
+
+- **Dashboard:** View an overview of personal finances.
+- **Account Management:** Manage Bank, Cash and Savings accounts.
+- **Transaction Management:** Record and manage income and expenses.
+- **Budget Management:** Create monthly budgets and monitor spending.
+- **Categories:** Organise transactions into spending categories.
+- **Analytics:** Visualise spending patterns through charts and financial summaries.
+- **Savings Goals:** Set savings targets and monitor progress.
+- **Profile Management:** Manage personal profile information and application data.
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| React | Frontend development and user interface |
+| Vite | Frontend development environment |
+| JavaScript | Application functionality |
+| Node.js | Backend runtime |
+| Express.js | REST API development |
+| PGlite (PostgreSQL) | Database management and data persistence |
+| Git & GitHub | Version control and team collaboration |
+
+## My Contribution
+
+I served as the project lead, with my main technical contribution focusing on backend development and frontend-backend integration.
+
+My responsibilities included:
+
+- Working on the backend API using Node.js and Express.
+- Working with the PGlite PostgreSQL database to store and retrieve application data.
+- Supporting database operations for accounts, categories, budgets, transactions and savings goals.
+- Integrating the frontend with backend API endpoints to ensure information entered through the application was processed and retrieved correctly.
+- Testing data persistence and checking that changes made through the application were reflected correctly in the database and user interface.
+- Troubleshooting API responses, data retrieval issues and inconsistencies between the frontend and backend.
+
+## Technical Challenges and Problem-Solving
+
+One of the main challenges was ensuring that the frontend and backend communicated correctly and that financial information was consistently stored and displayed.
+
+During integration, we encountered situations where the backend responded to requests but the expected information was not appearing on the frontend.
+
+I investigated these issues by examining API responses, checking database operations and reviewing how data was being retrieved and displayed. We also configured a Vite proxy to route API requests to the backend server.
+
+Working through these challenges strengthened my understanding of REST APIs, database operations, data persistence, application testing and debugging.
+
+## Running the Application Locally
+
+**Prerequisites:** Node.js and npm.
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/mk290802/Hydra-project.git
+```
+
+**2. Start the backend**
+
+Open a terminal:
+
+```bash
+cd Hydra-project/backend
 npm install
 node index.js
+```
 
-If you see this it means its working:
-`Hydra backend is running on port 3001`
+The backend runs on port 3001.
 
+**3. Start the frontend**
 
-# 2. Start the Frontend Server
-Open a second terminal  and run:
+Open a second terminal:
 
-
-cd hydra
+```bash
+cd Hydra-project/hydra
 npm install
 npm run dev
+```
 
-# Process Writeup
- We started by discussing the main financial challenges students face, such as managing a monthly allowance, keeping track of money across different accounts, identifying which categories take up the most spending, and saving toward future goals. Based on our user stories, we planned the main pages needed for Hydra: a Welcome screen, Dashboard, Accounts, Categories, Budgets, Transactions, Analytics, Savings Goals, and Profile.
+Open the local URL displayed by Vite in your browser.
 
- Task Division
+## Project Context
 
-  To work effectively as a group without overwriting one another's work, we divided the application into smaller tasks and worked on separate branches.Some group members focused on the frontend pages, styling, and charts, while others focused on the backend server, database setup, and connecting the API routes to the user interface.
+Hydra was developed collaboratively, using Git and GitHub for version control and branch management. The project involved identifying user needs, planning application features, developing the frontend and backend, integrating components, testing functionality and troubleshooting issues.
 
- Frontend Development
-
-  We developed the user interface using React and Vite. Each page was created as a separate component so that users could view their financial summary on the Dashboard, manage their Bank, Cash, and Savings balances on the Accounts page, create spending categories and monthly budgets, log income and expense transactions, view a category spending bar graph on the Analytics page, and track progress toward Savings Goals. We also used React Router so the navigation bar remained visible while moving between pages.
-
- Backend Development
-
-  For the backend, we built a REST API using Node.js and Express running on port 3001. We created routes to handle creating, reading, updating, and deleting accounts, categories, budgets, transactions, and savings goals, as well as calculating account balances and spending totals.
-
- Database Setup
-
-  We used PGlite to run an embedded PostgreSQL database locally inside the project. When the backend server starts, it automatically creates the required tables (categories, accounts, transactions, budgets, and savings_goals) so that all tables are ready before the application starts working with the data.
-
-Connecting the Frontend and Backend
-
-  One of the main parts of the project was connecting the frontend to the backend. We needed to make sure that information entered or requested through the interface could be processed by the backend and stored in the database.
-  We configured the Vite proxy to forward requests beginning with /api to the backend running on port 3001. This allowed the frontend to communicate with the backend during development.
-  We encountered issues during this process, including situations where the backend was responding but the frontend was not displaying the expected information. To investigate this, we checked the API responses, database operations, and frontend code to identify where the problem was occurring.
-
-Testing and Debugging
-
-  Throughout the development process, we tested different parts of the application and fixed problems as they came up. We checked whether the backend was running correctly, whether API requests returned the expected information, and whether the frontend displayed that information properly.
-  We also encountered issues with installing dependencies and running the development server. These required us to check our project setup, install the necessary packages, and make sure commands were executed from the correct directory.
-  Working through these issues helped us understand the importance of checking each part of the application instead of assuming that the problem was always in the frontend or backend.
-
-  Team Collaboration
-
-  We used Git and GitHub to manage our code and work on different parts of the project. Branches allowed us to make changes separately before bringing them together in the main branch.
-  During integration, we had to make sure that changes made by different group members worked together correctly. This sometimes involved switching ranches, pulling updates, and checking that the application still worked after changes were combined.
-  This process showed us the importance of communicating with one another and keeping the code organised when working on a group project.
-
-
-  Challenges and Solutions
-
-  Some of the main challenges we experienced were connecting the frontend to the backend, getting data to display correctly, setting up the development
-  environment, and combining code from different branches.
-  We worked through these issues by checking the relevant files, reviewing error messages, testing API responses, and correcting configuration or code problems where necessary.
-  These challenges helped us understand how the different parts of a web application depend on one another and why testing is important throughout development.
-
-
-
-# Differences from our initial BRD
-
- 1.  Original: Monitor weekly allowance spending:
-     What we changed: We implemented budgets on a monthly basis , while still recording exact dates on every transaction so users can check what they spent on         any day or week. Thats why there is not a button for it
- 2. Welcome page instead of Full Password Login:
-    We initially tried to do  a login screen.We failed to integrate it into our app and make it work so we decided to remove it, we replaced full authentication      with a simpler welcome  screen where the user sets their name and can manage or reset their profile and data from the Profile page.
-    3. We changed the color because we struggle to get a ombre effect and thought a solid colour would be better. 
-    
+**Project Type:** University Group Project  
+**Focus:** Personal Finance Management, Backend Development, Database Management and Full-Stack Integration.
